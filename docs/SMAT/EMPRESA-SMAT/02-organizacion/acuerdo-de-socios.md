@@ -1,10 +1,12 @@
 # Acuerdo de socios
 
-> **Estado:** completo (v2) · **listo para firmar** · **Responsable:** Morena · **Revisión:** los 5 socios · **Actualizado:** 15/11/2026
+> **Estado:** completo (v2) · **en aprobación** · **Responsable:** Morena · **Revisión:** los 5 socios · **Actualizado:** 29/11/2026
 
 **Para qué sirve:** reglas claras entre los socios desde el principio, para evitar conflictos después.
 
 > ⚠ Este acuerdo vale cuando **lo aprueban los 5 socios** (Pull Request aprobado o firma al pie).
+>
+> **Cómo damos la conformidad:** cada socio entra al Pull Request de este acuerdo en GitHub, va a *Files changed* → *Review changes*, elige **Approve** y confirma. Con las 5 aprobaciones el acuerdo queda aceptado, sin firmas en papel. Una versión para imprimir está en el documento final (anexos).
 
 ## 1. Partes
 
@@ -70,7 +72,7 @@ Este acuerdo se revisa **cada 6 meses** o cuando entre un socio nuevo o el prime
 
 ## Conformidad
 
-| Socio | Conformidad (Pull Request aprobado o firma) | Fecha |
+| Socio | Conformidad (aprobación del Pull Request en GitHub) | Fecha |
 |---|---|---|
 | Tiziano Tomás Donato | | |
 | Morena Boeris | | |
