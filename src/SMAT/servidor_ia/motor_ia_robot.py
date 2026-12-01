@@ -34,7 +34,7 @@ FRAMES_SEGUIDOS_PARA_ALERTA = 3    # fotogramas seguidos detectando antes de ale
 TIEMPO_COOLDOWN = 20               # segundos de espera entre alertas (más que los 10 s que dura la alarma del robot)
 CONFIANZA_MINIMA = 0.40            # 40 %: con la ESP32-CAM el modelo de EPP da entre 40 y 60 %
 TAMANO_IMAGEN_IA = 416             # tamaño con el que mira YOLO: mas chico = mas rapido pero ve peor (416: 2,3 fotos/s; 320: 3,8 en la PC de Morena)
-SIMILITUD_ROSTRO = 0.40            # que tan parecido tiene que ser el rostro (0 a 1)
+SIMILITUD_ROSTRO = 0.363           # que tan parecido tiene que ser el rostro (0 a 1); 0.363 es el valor que recomienda OpenCV para SFace
 
 # Modelos que reconocen el equipo de proteccion (EPP). Se usa el primero que este en la carpeta:
 #   modelo_epp.pt    -> casco, barbijo, guantes, lentes y chaleco (y si FALTA cada uno)
@@ -260,6 +260,7 @@ def iniciar_patrullaje():
     ultimo_registro = {}            # por cada falta: cuando se registro por ultima vez (cada una tiene su espera)
     frames_seguidos = {}            # por cada falta: cuantos fotogramas seguidos se vio
     ultimo_nombre = "Desconocido"   # ultimo trabajador reconocido durante la deteccion
+    pausado = False                 # tecla P: la IA no detecta ni manda alertas (el video sigue)
 
     print(f"[INFO] Conectando a la camara del robot: {URL_CAMARA}")
     camara = CamaraEnVivo(URL_CAMARA)
@@ -269,16 +270,39 @@ def iniciar_patrullaje():
         return
     iniciar_servidor_video()
 
-    print("[INFO] Patrullaje iniciado. Toca la ventana del video y apreta 'q' para salir.")
+    print("[INFO] Patrullaje iniciado. Toca la ventana del video: P = pausar/seguir detectando, Q = salir.")
 
     while True:
         frame = camara.ultima_foto()
         if frame is None:          # todavia no llego una foto nueva
-            if cv2.waitKey(10) & 0xFF == ord("q"):
+            tecla = cv2.waitKey(10) & 0xFF
+            if tecla == ord("q"):
                 break
+            if tecla == ord("p"):
+                pausado = not pausado
+                print("[PAUSA] La IA NO detecta (el video sigue)" if pausado else "[PAUSA] La IA vuelve a detectar")
             continue
 
         frame = cv2.resize(frame, (640, 480))
+
+        # EN PAUSA (tecla P): no se busca EPP ni se manda ninguna alerta; el video sigue en la web
+        if pausado:
+            cv2.rectangle(frame, (0, 0), (640, 40), (0, 0, 0), -1)
+            cv2.putText(frame, "IA EN PAUSA - apreta P para detectar", (10, 28),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 165, 255), 2)
+            frames_seguidos = {}
+            publicar_foto(frame)
+            cv2.imshow("Panel de Inspeccion - DROID", frame)
+            tecla = cv2.waitKey(1) & 0xFF
+            if tecla == ord("q"):
+                break
+            if tecla == ord("p"):
+                pausado = False
+                print("[PAUSA] La IA vuelve a detectar")
+            continue
+        # Copia sin dibujos para reconocer las caras: los recuadros rojos de EPP pasan por la frente
+        # y los ojos, y con ellos el parecido de una misma persona bajaba de 0,85 a 0,38 ("Desconocido").
+        limpio = frame.copy()
         resultados = modelo(frame, imgsz=TAMANO_IMAGEN_IA, conf=CONFIANZA_MINIMA, verbose=False)
 
         faltas_en_frame = {}   # falta -> mejor confianza en este fotograma (ej. "Falta de Casco": 87.0)
@@ -315,7 +339,7 @@ def iniciar_patrullaje():
 
         # Si hay una infraccion, buscamos de quien es la cara
         if infraccion_detectada:
-            for nombre, x, y, w, h in reconocer_rostros(frame, detector, reconocedor, conocidos):
+            for nombre, x, y, w, h in reconocer_rostros(limpio, detector, reconocedor, conocidos):
                 color = (0, 255, 0) if nombre != "Desconocido" else (0, 165, 255)
                 cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2)
                 cv2.putText(frame, nombre, (x, y + h + 20),
@@ -353,8 +377,12 @@ def iniciar_patrullaje():
         publicar_foto(frame)   # la web ve lo mismo que esta ventana
         cv2.imshow("Panel de Inspeccion - DROID", frame)
 
-        if cv2.waitKey(1) & 0xFF == ord("q"):
+        tecla = cv2.waitKey(1) & 0xFF
+        if tecla == ord("q"):
             break
+        if tecla == ord("p"):
+            pausado = True
+            print("[PAUSA] La IA NO detecta (el video sigue)")
 
     camara.cap.release()
     cv2.destroyAllWindows()
