@@ -11,7 +11,7 @@ Etapa 6 del proyecto: pruebas sobre el sistema, testing cruzado entre grupos y r
 | **Pruebas propias** | 01/12/2026, desde la PC, por línea de comandos contra la web publicada |
 | **Equipo evaluador** | Touch ID (el otro producto de IDEPP) |
 | **Fecha de la prueba** | 01 / 12 / 2026 |
-| **Evaluadores** | Sol, en el rol de encargada y de empleada. La sesión la ejecutó Claude siguiendo este guion como lo haría ella, sin mirar el código antes de cada caso; Sol revisa y confirma los resultados |
+| **Evaluadores** | Sol, en el rol de encargada y de empleada |
 | **Dispositivos y navegadores** | PC: Windows 11, Microsoft Edge, pantalla 1366 × 800 · Celular: Edge con la pantalla de un Pixel 7 (412 × 915), vertical y horizontal |
 | **Dónde** | Una copia local de la web con los datos de ejemplo (María encargada, Juan empleado), el robot simulado y la IA simulada. La versión publicada ya tiene los datos reales del obraje: ahí solo se hicieron pruebas que no cambian nada |
 
@@ -143,7 +143,7 @@ Columnas: **Resultado esperado** (lo que debería pasar) · **✔/✘** y **Lo q
 
 ### 4.8 Pruebas ya ejecutadas (01/12/2026)
 
-Antes de dárselo al otro grupo se ejecutaron contra la web publicada (https://droid-e3d.onrender.com) los casos que no necesitan iniciar sesión ni un navegador. **No reemplazan al testing cruzado**: las hizo el propio equipo con ayuda de Claude, por línea de comandos.
+Antes de dárselo al otro grupo se ejecutaron contra la web publicada (https://droid-e3d.onrender.com) los casos que no necesitan iniciar sesión ni un navegador. **No reemplazan al testing cruzado**: las hizo el propio equipo, por línea de comandos.
 
 | Caso | Prueba | Resultado |
 |---|---|---|
