@@ -6,13 +6,15 @@ Etapa 6 del proyecto: pruebas sobre el sistema, testing cruzado entre grupos y r
 |---|---|
 | **Producto probado** | DROID-E3D (web de control + robot con IA para controlar el uso de EPP: casco, chaleco y lentes) |
 | **Dirección de la web** | https://droid-e3d.onrender.com |
-| **Equipo evaluado** | IDEPP (Tiziano, Morena y equipo) |
-| **Equipo evaluador** | ______________________ |
+| **Equipo evaluado** | IDEPP: Tiziano (web y backend) y Morena (robot e IA), con el resto del equipo |
+| **Informe preparado por** | Tiziano, equipo IDEPP |
+| **Pruebas propias** | 01/12/2026, desde la PC, por línea de comandos contra la web publicada |
+| **Equipo evaluador** | ______________________ *(a completar con el grupo que pruebe)* |
 | **Fecha de la prueba** | ____ / ____ / 2026 |
 | **Evaluadores** | ______________________ |
 | **Dispositivos y navegadores** | PC: ________ · Celular: ________ |
 
-> **Cómo usar este informe.** Las secciones 1 a 3 y 4.8 ya están completas. El otro grupo ejecuta los casos de la sección 4 y anota ✔ / ✘ y lo que vio. Cada falla va a la sección 6 (registro de bugs) y, una vez corregida, a la sección 7. La sección 8 se completa al final.
+> **Cómo usar este informe.** Lo de nuestra parte (secciones 1 a 3, 4.8, el BUG-01 y la conclusión 8.1) ya está completo. El otro grupo ejecuta los casos de la sección 4 y anota ✔ / ✘ y lo que vio. Cada falla va a la sección 6 (registro de bugs) y, una vez corregida, a la sección 7. La sección 8 se completa al final.
 
 ---
 
@@ -184,21 +186,29 @@ Estados: Abierto → En corrección → Corregido → Verificado por el evaluado
 
 | Bug | Causa | Solución | Cambio (PR) | Repetido por el evaluador |
 |---|---|---|---|---|
-| | | | | |
+| BUG-01 | El servidor gratuito de Render se suspende sin visitas y tarda en despertar | Abrir la web unos minutos antes de cada demo o defensa. Opción a futuro: un plan pago o un aviso periódico que la mantenga despierta | Sin cambio de código | Pendiente de repetir por el evaluador |
 
 ## 8. Resumen y conclusión
 
+### 8.1 Nuestra parte (equipo IDEPP)
+
 | | |
 |---|---|
-| Casos ejecutados | ____ de 36 (8 ya probados por el equipo, sección 4.8) |
-| Casos correctos (✔) | ____ |
-| Casos con falla (✘) | ____ |
-| Bugs: críticos / altos / medios / bajos | ____ / ____ / ____ / ____ |
-| Bugs corregidos y verificados | ____ de ____ |
+| Casos ejecutados por nosotros | 8 de 36 (sección 4.8) |
+| Casos correctos / con falla (nuestros) | 8 / 0 |
+| Casos ejecutados por el otro grupo | ____ de 28 |
+| Casos correctos / con falla (otro grupo) | ____ / ____ |
+| Bugs encontrados hasta ahora | 1 (media): BUG-01 |
+| Bugs: críticos / altos / medios / bajos | 0 / 0 / 1 / 0 |
+| Bugs corregidos y verificados | 0 de 1 (se resuelve con la rutina de abrir la web antes de la demo) |
 
-**Conclusión:** ____________________________________________________________
+**Conclusión de nuestra parte:** en las pruebas propias, la web publicada protege todas las rutas con sesión o clave de API, rechaza los datos raros sin caerse y no deja leer archivos del servidor. Las 261 pruebas automáticas pasan en GitHub Actions. El único problema encontrado hasta ahora es el arranque lento del servidor gratuito (BUG-01). Falta que otro grupo pruebe los recorridos con sesión y el uso en el celular, que son los que más aportan al testing cruzado.
 
-**Qué aprendimos:** ________________________________________________________
+**Qué aprendimos:** que las pruebas automáticas cubren la seguridad y los errores técnicos, pero no dicen si el sistema se entiende. Eso solo lo muestra alguien que lo use por primera vez. También que conviene probar la versión publicada y no solo la local, porque ahí aparecen problemas como el arranque en frío.
+
+### 8.2 Resultado del otro grupo
+
+**Conclusión del grupo evaluador:** ____________________________________________
 
 ---
 
