@@ -21,6 +21,8 @@ export default function RutaRobot({ ruta, zonas, onGuardar }) {
   const nombre = (id) => zonas.find((z) => z.id === id)?.nombre || `Zona ${id}`
   const total = pasos.reduce((suma, p) => suma + (Number(p.tiempo_espera_seg) || 0), 0)
   const invalido = pasos.some((p) => !(p.tiempo_espera_seg >= MIN && p.tiempo_espera_seg <= MAX))
+  // Dos paradas seguidas en la misma zona: el robot se quedaría el doble sin avisar (testing cruzado, BUG-05)
+  const repetida = pasos.some((p, i) => i > 0 && p.zona_id === pasos[i - 1].zona_id)
 
   const editar = (nuevos) => { setPasos(nuevos); setEstado({ guardando: false, error: '', ok: false }) }
   const mover = (i, d) => { const c = [...pasos]; [c[i], c[i + d]] = [c[i + d], c[i]]; editar(c) }
@@ -63,11 +65,12 @@ export default function RutaRobot({ ruta, zonas, onGuardar }) {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
         <p className="text-sm text-zinc-500 dark:text-zinc-400">{pasos.length} paradas · {Math.floor(total / 60)} min {total % 60} s de espera</p>
-        <button type="button" className={botonPrimario} disabled={!cambiado || invalido || pasos.length === 0 || estado.guardando} onClick={guardar}>
+        <button type="button" className={botonPrimario} disabled={!cambiado || invalido || repetida || pasos.length === 0 || estado.guardando} onClick={guardar}>
           {estado.guardando ? 'Guardando…' : 'Guardar ruta'}
         </button>
       </div>
       {invalido && <p className={`mt-2 ${mensajeError}`}>La espera de cada zona tiene que estar entre {MIN} y {MAX} segundos.</p>}
+      {repetida && <p className={`mt-2 ${mensajeError}`}>Hay dos paradas seguidas en la misma zona: quitá una o cambiá el orden.</p>}
       {estado.error && <p role="alert" className={`mt-2 ${mensajeError}`}>{estado.error}</p>}
       {estado.ok && <p role="status" className="mt-2 rounded-lg bg-ok/10 px-3 py-2 text-sm text-ok">Ruta guardada. El robot la toma la próxima vez que inicie.</p>}
     </section>

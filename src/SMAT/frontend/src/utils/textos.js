@@ -170,4 +170,7 @@ export const INGLES = {
   'Enviar': 'Send',
   'Abrir las preguntas frecuentes': 'Open frequently asked questions',
   'Cerrar las preguntas frecuentes': 'Close frequently asked questions',
+  // Testing cruzado
+  '(sin video)': '(no video)',
+  'Hay dos paradas seguidas en la misma zona: quitá una o cambiá el orden.': 'There are two stops in a row in the same area: remove one or change the order.',
 }

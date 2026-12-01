@@ -11,7 +11,7 @@ import Tabla from '../../components/Tabla.jsx'
 import Titulo from '../../components/Titulo.jsx'
 import useDemora from '../../hooks/useDemora.js'
 import usePolling from '../../hooks/usePolling.js'
-import { accionLegible } from '../../utils/auditoria.js'
+import { accionLegible, detalleLegible } from '../../utils/auditoria.js'
 import { mensajeError, tarjeta, textoSuave } from '../../utils/estilos.js'
 import { formatearFecha, haceCuanto } from '../../utils/formato.js'
 
@@ -36,7 +36,7 @@ const COLUMNAS = [
   ) },
   { clave: 'usuario_nombre', titulo: 'Quién', render: (r) => <Quien registro={r} /> },
   { clave: 'accion', titulo: 'Qué hizo', render: (r) => <Accion accion={r.accion} /> },
-  { clave: 'detalle', titulo: 'Detalle', clase: 'text-zinc-600 dark:text-zinc-300' },
+  { clave: 'detalle', titulo: 'Detalle', clase: 'text-zinc-600 dark:text-zinc-300', render: (r) => detalleLegible(r.detalle) },
 ]
 
 export default function Auditoria() {
@@ -77,7 +77,7 @@ export default function Auditoria() {
               <span className={`text-xs ${textoSuave}`} title={formatearFecha(r.created_at)}>{haceCuanto(r.created_at)}</span>
             </div>
             <div className="mt-2 text-sm"><Quien registro={r} /></div>
-            {r.detalle && <p className={`mt-2 text-sm break-words ${textoSuave}`}>{r.detalle}</p>}
+            {r.detalle && <p className={`mt-2 text-sm break-words ${textoSuave}`}>{detalleLegible(r.detalle)}</p>}
           </li>
         ))}
       </ul>
