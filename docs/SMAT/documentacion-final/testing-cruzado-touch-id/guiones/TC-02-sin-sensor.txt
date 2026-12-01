@@ -1,0 +1,7 @@
+sensor 0
+tecla A
+tecla 1
+tecla 1
+tecla 1
+tecla 1
+tecla #

@@ -1,0 +1,14 @@
+sensor 1
+tecla C
+tecla 9
+tecla 9
+tecla 9
+tecla 9
+tecla #
+tecla 5
+tecla #
+dedo sofia
+quitar
+esperar 1000
+dedo pablo
+quitar

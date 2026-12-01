@@ -1,0 +1,19 @@
+sensor 1
+huella 1 lucia
+tecla C
+tecla 9
+tecla 9
+tecla 9
+tecla 9
+tecla #
+tecla 4
+tecla #
+dedo sofia
+quitar
+esperar 1000
+dedo sofia
+quitar
+esperar 4000
+tecla A
+dedo sofia
+quitar

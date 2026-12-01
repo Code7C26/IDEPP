@@ -1,5 +1,7 @@
 // Cómo se muestra cada acción de la auditoría: texto en castellano y tono de la etiqueta.
 // Las acciones las escribe el backend con utils/auditoria.py -> registrar("accion", "detalle").
+import { nombreTipo } from './formato.js'
+
 export const ACCIONES = {
   nueva_alerta: { texto: 'La IA registró una alerta', tono: 'alerta' },
   // Estas tres son de cuando DROID-E3D cortaba máquinas (hasta noviembre de 2026): quedan para leer el historial
@@ -22,6 +24,10 @@ export const ACCIONES = {
   exportar_csv: { texto: 'Descargó la planilla', tono: 'neutro' },
   exportar_pdf: { texto: 'Descargó el informe PDF', tono: 'neutro' },
 }
+
+// El detalle lo escribe el backend con el código de la falta («Incidencia #4 (sin_chaleco, Zona B)»): acá se cambia
+// por su nombre («Sin chaleco»), también en los registros viejos. Lo encontró el testing cruzado (BUG-03).
+export const detalleLegible = (detalle) => (detalle || '').replace(/\bsin_(casco|chaleco|lentes|guantes)\b/g, (codigo) => nombreTipo(codigo))
 
 // Si aparece una acción nueva que todavía no está en la lista, se muestra tal cual
 export const accionLegible = (accion) => ACCIONES[accion] || { texto: accion, tono: 'neutro' }

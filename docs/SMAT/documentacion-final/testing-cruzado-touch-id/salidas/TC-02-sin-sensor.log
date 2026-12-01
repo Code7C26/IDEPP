@@ -1,0 +1,34 @@
+[   0.50s] SERIAL 
+[   0.50s] SERIAL Sistema de control de personal
+[   0.50s] SERIAL Escaneando bus I2C...
+[   0.50s] SERIAL I2C encontrado en 0x27
+[   0.50s] LCD [Iniciando...    ] [                ]
+[   1.00s] SERIAL NO se encontro el sensor de huella.
+[   1.00s] LCD [Huella: ERROR   ] [Revise cables   ]
+[   3.50s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[   3.50s] TECLA A
+[   3.50s] LCD [Huella ERROR    ] [Use PIN         ]
+[   4.70s] LCD [PIN + #         ] [                ]
+[   4.70s] TECLA 1
+[   4.70s] LCD [PIN + #         ] [*               ]
+[   4.70s] TECLA 1
+[   4.70s] LCD [PIN + #         ] [**              ]
+[   4.70s] TECLA 1
+[   4.70s] LCD [PIN + #         ] [***             ]
+[   4.70s] TECLA 1
+[   4.70s] LCD [PIN + #         ] [****            ]
+[   4.70s] TECLA #
+[   4.70s] LCD [PIN correcto    ] [                ]
+[   5.40s] LCD [INGRESO OK      ] [Empleado 1      ]
+[   5.40s] SERIAL 
+[   5.40s] SERIAL ==============================
+[   5.40s] SERIAL NUEVO REGISTRO
+[   5.40s] SERIAL Tiempo: 5 segundos
+[   5.40s] SERIAL ID: 1
+[   5.40s] SERIAL Empleado: Empleado 1
+[   5.40s] SERIAL Movimiento: INGRESO
+[   5.40s] SERIAL Metodo: PIN
+[   5.40s] SERIAL ==============================
+[   5.40s] SERIAL 
+[   7.90s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[  11.90s] FIN (sin más eventos) · pantalla final: LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]

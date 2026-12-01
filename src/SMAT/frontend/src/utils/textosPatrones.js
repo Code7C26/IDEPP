@@ -18,6 +18,8 @@ export const PATRONES = [
   [/^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de (\d{4})$/, (p) => `${MESES[p[1]]} ${p[2]}`],
   [/^en (\d+) días$/, (p) => `in ${p[1]} days`],
   [/^últimos (\d+) días$/, (p) => `last ${p[1]} days`],
+  // Fecha y hora de formatearFecha (es-AR): «01/12/2026, 02:38 p. m.» -> «01/12/2026, 02:38 PM» (BUG-04)
+  [/^(\d\d\/\d\d\/\d{4}),?\s+(\d\d:\d\d)\s*([ap])\.\s*m\.$/, (p) => `${p[1]}, ${p[2]} ${p[3] === 'a' ? 'AM' : 'PM'}`],
 
   // Cantidades
   [/^(\d+) alertas?$/, (p) => `${p[1]} ${plural(p[1], 'alert', 'alerts')}`],
@@ -56,6 +58,19 @@ export const PATRONES = [
   [/^Comando '(.+)'$/, (p, t) => `Command '${t(p[1])}'`],
   [/^Se superpone con (.+)\. Cambiá el lugar o el tamaño\.$/,
     (p, t) => `It overlaps ${p[1].split(', ').map(t).join(', ')}. Change its position or size.`],
+
+  // Detalle de la auditoría (lo escribe el backend en castellano: backend/routes/*.py -> registrar)
+  [/^Incidencia #(\d+) \((.+), (.+)\)$/, (p, t) => `Alert #${p[1]} (${t(p[2])}, ${t(p[3])})`],
+  [/^Incidencia #(\d+): ([\s\S]*)$/, (p) => `Alert #${p[1]}: ${p[2]}`],
+  [/^Zona '(.+)': (.+) \(incidencia #(\d+)\)$/, (p, t) => `Area '${t(p[1])}': ${t(p[2])} (alert #${p[3]})`],
+  [/^Zona '(.+)'$/, (p, t) => `Area '${t(p[1])}'`],
+  [/^Alertas del (\S+) al (\S+) \((\d+) filas\)$/, (p) => `Alerts from ${p[1]} to ${p[2]} (${p[3]} ${plural(p[3], 'row', 'rows')})`],
+  [/^Informe mensual de (.+)$/, (p, t) => `Monthly report for ${t(p[1])}`],
+  [/^Ruta de (\d+) paso\(s\)$/, (p) => `Route with ${p[1]} stop(s)`],
+  [/^Foto de rostro de '(.+)' \(con consentimiento\)$/, (p) => `Face photo of '${p[1]}' (with consent)`],
+  [/^Foto de rostro de '(.+)'$/, (p) => `Face photo of '${p[1]}'`],
+  [/^Usuario '(.+)' \((.+)\)$/, (p, t) => `User '${p[1]}' (${t(p[2])})`],
+  [/^Usuario '(.+)'$/, (p) => `User '${p[1]}'`],
 
   // Personas
   [/^Hola, (.+)$/, (p) => `Hello, ${p[1]}`],

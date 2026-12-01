@@ -1,0 +1,50 @@
+[   0.50s] SERIAL 
+[   0.50s] SERIAL Sistema de control de personal
+[   0.50s] SERIAL Escaneando bus I2C...
+[   0.50s] SERIAL I2C encontrado en 0x27
+[   0.50s] LCD [Iniciando...    ] [                ]
+[   1.00s] SERIAL Sensor de huella conectado.
+[   1.00s] SERIAL Huellas almacenadas: 2
+[   1.00s] LCD [Huella: OK      ] [Sistema listo   ]
+[   3.50s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[   3.50s] TECLA A
+[   3.50s] LCD [INGRESO         ] [Apoye huella    ]
+[   3.50s] DEDO apoya extrano
+[   3.50s] LCD [No reconocida   ] [Intento 1/3     ]
+[   3.50s] SERIAL Huella incorrecta. Intento 1
+[   3.50s] DEDO retira
+[   4.70s] LCD [INGRESO         ] [Apoye huella    ]
+[   4.70s] DEDO apoya extrano
+[   4.70s] LCD [No reconocida   ] [Intento 2/3     ]
+[   4.70s] SERIAL Huella incorrecta. Intento 2
+[   4.70s] DEDO retira
+[   5.90s] LCD [INGRESO         ] [Apoye huella    ]
+[   5.90s] DEDO apoya extrano
+[   5.90s] LCD [No reconocida   ] [Intento 3/3     ]
+[   5.90s] SERIAL Huella incorrecta. Intento 3
+[   5.90s] DEDO retira
+[   7.10s] LCD [3 intentos      ] [Ingrese PIN     ]
+[   8.10s] LCD [PIN + #         ] [                ]
+[   8.10s] TECLA 2
+[   8.10s] LCD [PIN + #         ] [*               ]
+[   8.10s] TECLA 2
+[   8.10s] LCD [PIN + #         ] [**              ]
+[   8.10s] TECLA 2
+[   8.10s] LCD [PIN + #         ] [***             ]
+[   8.10s] TECLA 2
+[   8.10s] LCD [PIN + #         ] [****            ]
+[   8.10s] TECLA #
+[   8.10s] LCD [PIN correcto    ] [                ]
+[   8.80s] LCD [INGRESO OK      ] [Empleado 2      ]
+[   8.80s] SERIAL 
+[   8.80s] SERIAL ==============================
+[   8.80s] SERIAL NUEVO REGISTRO
+[   8.80s] SERIAL Tiempo: 8 segundos
+[   8.80s] SERIAL ID: 2
+[   8.80s] SERIAL Empleado: Empleado 2
+[   8.80s] SERIAL Movimiento: INGRESO
+[   8.80s] SERIAL Metodo: PIN
+[   8.80s] SERIAL ==============================
+[   8.80s] SERIAL 
+[  11.30s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[  15.30s] FIN (sin más eventos) · pantalla final: LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]

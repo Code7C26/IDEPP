@@ -10,7 +10,9 @@ export const PREGUNTAS = [
       es: 'Un robot con orugas que recorre la fábrica con una cámara. Una inteligencia artificial revisa si cada persona tiene puesto su equipo de protección y, si falta algo, avisa al instante.',
       en: 'A tracked robot that patrols the factory with a camera. Artificial intelligence checks that everyone is wearing their protective equipment and, if something is missing, sends an instant alert.',
     },
-    palabras: ['que es', 'robot', 'droid', 'what', 'about'],
+    // Sin palabras sueltas como «robot», «what» o «about»: aparecen en casi cualquier pregunta y le robaban la
+    // respuesta a las demás (testing cruzado, BUG-02)
+    palabras: ['que es', 'droid', 'que hace', 'what is', 'what does droid'],
   },
   {
     pregunta: { es: '¿Qué detecta?', en: 'What does it detect?' },
@@ -18,7 +20,10 @@ export const PREGUNTAS = [
       es: 'Casco, chaleco y lentes. Cada zona tiene su equipo obligatorio, y el robot revisa el de la zona en la que está.',
       en: 'Helmet, vest and goggles. Each area has its own required equipment, and the robot checks the one for the area it is in.',
     },
-    palabras: ['detecta', 'casco', 'lentes', 'chaleco', 'epp', 'detect', 'helmet', 'goggles', 'vest'],
+    // «controla» y «revisa»: sin ellas, «¿Qué EPP controla el robot?» empataba con «¿Qué es DROID-E3D?» por «robot»
+    // y ganaba esa (testing cruzado, BUG-02)
+    palabras: ['detecta', 'casco', 'lentes', 'chaleco', 'epp', 'controla', 'revisa', 'proteccion', 'guantes', 'barbijo',
+      'detect', 'helmet', 'goggles', 'vest', 'ppe', 'check', 'gloves'],
   },
   {
     pregunta: { es: '¿Qué pasa si alguien no tiene su equipo?', en: 'What happens if someone is missing their equipment?' },
@@ -34,7 +39,7 @@ export const PREGUNTAS = [
       es: 'El Plan Compra cuesta $1.400.000 de pago único más $75.000 por mes, con plataforma, soporte y mantenimiento. Si la planta no tiene una computadora que sirva para la IA, se suma una mini PC por $350.000. El detalle está en Planes.',
       en: 'The Purchase Plan costs ARS 1,400,000 once plus ARS 75,000 a month, including the platform, support and maintenance. If the plant has no computer that can run the AI, a mini PC is added for ARS 350,000. See Plans for details.',
     },
-    palabras: ['cuesta', 'precio', 'plan', 'pagar', 'abono', 'cost', 'price', 'pay'],
+    palabras: ['cuesta', 'cuanto', 'sale', 'vale', 'precio', 'plan', 'pagar', 'abono', 'cost', 'price', 'pay', 'how much'],
     enlace: { ruta: '/planes', texto: { es: 'Ver los planes', en: 'See the plans' } },
   },
   {
