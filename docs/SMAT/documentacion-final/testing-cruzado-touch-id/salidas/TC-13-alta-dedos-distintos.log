@@ -1,0 +1,34 @@
+[   0.50s] SERIAL 
+[   0.50s] SERIAL Sistema de control de personal
+[   0.50s] SERIAL Escaneando bus I2C...
+[   0.50s] SERIAL I2C encontrado en 0x27
+[   0.50s] LCD [Iniciando...    ] [                ]
+[   1.00s] SERIAL Sensor de huella conectado.
+[   1.00s] SERIAL Huellas almacenadas: 0
+[   1.00s] LCD [Huella: OK      ] [Sistema listo   ]
+[   3.50s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[   3.50s] TECLA C
+[   3.50s] LCD [PIN ADMIN +#    ] [                ]
+[   3.50s] TECLA 9
+[   3.50s] LCD [PIN ADMIN +#    ] [*               ]
+[   3.50s] TECLA 9
+[   3.50s] LCD [PIN ADMIN +#    ] [**              ]
+[   3.50s] TECLA 9
+[   3.50s] LCD [PIN ADMIN +#    ] [***             ]
+[   3.50s] TECLA 9
+[   3.50s] LCD [PIN ADMIN +#    ] [****            ]
+[   3.50s] TECLA #
+[   3.50s] LCD [ID huella +#    ] [                ]
+[   3.50s] TECLA 5
+[   3.50s] LCD [ID huella +#    ] [5               ]
+[   3.50s] TECLA #
+[   3.50s] LCD [Alta ID 5       ] [Ponga dedo      ]
+[   3.50s] DEDO apoya sofia
+[   3.50s] LCD [Retire dedo     ] [                ]
+[   3.50s] DEDO retira
+[   4.30s] LCD [Mismo dedo      ] [Otra vez        ]
+[   4.55s] DEDO apoya pablo
+[   4.55s] LCD [No coinciden    ] [Intente de nuevo]
+[   6.55s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[   6.55s] DEDO retira
+[  10.55s] FIN (sin más eventos) · pantalla final: LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]

@@ -1,0 +1,5 @@
+sensor 1
+huella 1 lucia
+tecla B
+dedo lucia
+quitar

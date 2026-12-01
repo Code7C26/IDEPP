@@ -1,0 +1,11 @@
+sensor 1
+huella 1 lucia
+tecla A
+dedo error
+quitar
+esperar 2000
+tecla 1
+tecla 1
+tecla 1
+tecla 1
+tecla #

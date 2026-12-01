@@ -1,0 +1,32 @@
+===== TP-01 lo que manda el firmware real (ingreso y egreso de Lucía)
+  abre COM3 a 9600 baudios (el firmware usa 115200)
+  programa> Sistema Touch ID iniciado. Esperando huellas...
+  programa> Huella no registrada (ID  1).
+  programa> Huella no registrada (ID  1).
+  asistencia.csv: (no se creó)
+===== TP-02 mismo caso con el formato que espera el programa (ID:1)
+  abre COM3 a 9600 baudios (el firmware usa 115200)
+  programa> Sistema Touch ID iniciado. Esperando huellas...
+  programa> Lucia Gomez registro su entrada a las 15:18:05
+  programa> Lucia Gomez registro su salida a las 15:18:05
+  asistencia.csv: id,nombre,fecha,hora,estado | 1,Lucia Gomez,2026-12-01,15:18:05,entrada | 1,Lucia Gomez,2026-12-01,15:18:05,salida
+===== TP-03 dos ingresos seguidos (A y A) en el formato esperado
+  abre COM3 a 9600 baudios (el firmware usa 115200)
+  programa> Sistema Touch ID iniciado. Esperando huellas...
+  programa> Lucia Gomez registro su entrada a las 15:18:05
+  programa> Lucia Gomez registro su salida a las 15:18:05
+  programa> Lucia Gomez registro su entrada a las 15:18:05
+  asistencia.csv: id,nombre,fecha,hora,estado | 1,Lucia Gomez,2026-12-01,15:18:05,entrada | 1,Lucia Gomez,2026-12-01,15:18:05,salida | 1,Lucia Gomez,2026-12-01,15:18:05,entrada
+===== TP-04 huella con número sin nombre en empleados.json
+  abre COM3 a 9600 baudios (el firmware usa 115200)
+  programa> Sistema Touch ID iniciado. Esperando huellas...
+  programa> Huella no registrada (ID 4).
+  asistencia.csv: (no se creó)
+===== TP-05 falta empleados.json
+  abre None a None baudios (el firmware usa 115200)
+  programa> ERROR: FileNotFoundError: [Errno 2] No such file or directory: 'empleados.json'
+  asistencia.csv: (no se creó)
+===== TP-06 el equipo está en otro puerto (no COM3)
+  abre COM3 a 9600 baudios (el firmware usa 115200)
+  programa> ERROR: OSError: could not open port 'COM3': FileNotFoundError
+  asistencia.csv: (no se creó)

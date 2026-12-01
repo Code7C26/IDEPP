@@ -1,0 +1,7 @@
+sensor 1
+huella 1 lucia
+huella 2 martin
+tecla A
+esperar 600000
+dedo martin
+quitar

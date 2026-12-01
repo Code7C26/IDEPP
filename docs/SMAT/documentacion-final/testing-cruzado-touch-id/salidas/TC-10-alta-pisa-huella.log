@@ -1,0 +1,44 @@
+[   0.50s] SERIAL 
+[   0.50s] SERIAL Sistema de control de personal
+[   0.50s] SERIAL Escaneando bus I2C...
+[   0.50s] SERIAL I2C encontrado en 0x27
+[   0.50s] LCD [Iniciando...    ] [                ]
+[   1.00s] SERIAL Sensor de huella conectado.
+[   1.00s] SERIAL Huellas almacenadas: 1
+[   1.00s] LCD [Huella: OK      ] [Sistema listo   ]
+[   3.50s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[   3.50s] TECLA C
+[   3.50s] LCD [PIN ADMIN +#    ] [                ]
+[   3.50s] TECLA 9
+[   3.50s] LCD [PIN ADMIN +#    ] [*               ]
+[   3.50s] TECLA 9
+[   3.50s] LCD [PIN ADMIN +#    ] [**              ]
+[   3.50s] TECLA 9
+[   3.50s] LCD [PIN ADMIN +#    ] [***             ]
+[   3.50s] TECLA 9
+[   3.50s] LCD [PIN ADMIN +#    ] [****            ]
+[   3.50s] TECLA #
+[   3.50s] LCD [ID huella +#    ] [                ]
+[   3.50s] TECLA 1
+[   3.50s] LCD [ID huella +#    ] [1               ]
+[   3.50s] TECLA #
+[   3.50s] LCD [Alta ID 1       ] [Ponga dedo      ]
+[   3.50s] DEDO apoya pablo
+[   3.50s] LCD [Retire dedo     ] [                ]
+[   3.50s] DEDO retira
+[   4.30s] LCD [Mismo dedo      ] [Otra vez        ]
+[   4.55s] DEDO apoya pablo
+[   4.55s] LCD [Procesando...   ] [                ]
+[   4.55s] SENSOR guarda id 1 = pablo  (PISA la huella de lucia)
+[   4.55s] LCD [Huella guardada ] [ID 1            ]
+[   4.55s] SERIAL Huella guardada con ID 1
+[   7.05s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[   7.05s] DEDO retira
+[  11.05s] TECLA A
+[  11.05s] LCD [INGRESO         ] [Apoye huella    ]
+[  11.05s] DEDO apoya lucia
+[  11.05s] LCD [No reconocida   ] [Intento 1/3     ]
+[  11.05s] SERIAL Huella incorrecta. Intento 1
+[  11.05s] DEDO retira
+[  12.25s] LCD [INGRESO         ] [Apoye huella    ]
+[ 112.20s] FIN (sin más eventos) · pantalla final: LCD [INGRESO         ] [Apoye huella    ]

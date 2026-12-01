@@ -237,7 +237,22 @@ Además, revisa que cada pantalla **avise si el servidor no responde**, en lugar
 
 ### 7.6 Pruebas con usuarios
 
-**[COMPLETAR]** Testing cruzado con otro equipo y devolución de usuarios (qué les resultó claro, qué cambiarían).
+**Testing cruzado (01/12/2026), con el equipo de Touch ID.** Las dos partes de IDEPP probaron el producto de la otra y se devolvieron lo que encontraron, con la misma escala de severidad y un issue por falla (etiqueta `testing-cruzado`).
+
+**Touch ID probó DROID-E3D.** Sol recorrió los 36 casos del guion en la PC y en el celular, como encargada y como empleada, con los datos de ejemplo. 32 salieron bien a la primera y 4 tuvieron fallas, todas de comprensión y ninguna grave:
+
+| Falla | Severidad | Solución |
+|---|---|---|
+| El asistente respondía «¿Qué EPP controla el robot?» con la respuesta de «¿Qué es DROID-E3D?» | Media | Se ajustaron las palabras con las que elige la respuesta |
+| La Auditoría mostraba códigos internos («sin_chaleco») y en inglés quedaba en castellano | Baja | La pantalla muestra el nombre («Sin chaleco») y se tradujeron todos los detalles |
+| En inglés, las horas decían «p. m.» | Baja | Pasan a «PM» |
+| La ruta del robot aceptaba la misma zona dos veces seguidas | Baja | Avisa y no deja guardar |
+
+Las cuatro se corrigieron el mismo día, Sol las volvió a probar y quedaron con una prueba automática. Sigue el arranque lento de la web gratuita (BUG-01): se abre unos minutos antes de cada demo. **Devolución:** puntajes de 4 y 5 sobre 5; lo más claro fue el mapa de la fábrica y la vista del empleado en el celular, y en menos de un minuto encontró las alertas de hoy de una zona sin ayuda.
+
+**DROID-E3D probó Touch ID.** Sin el equipo armado, compilamos su firmware para la placa y lo ejecutamos sin cambios en un simulador (pantalla, teclado y sensor de mentira), y corrimos su programa de la notebook con lo que el equipo manda por el cable. De 25 casos, 14 salieron bien: marca con huella, pasa al PIN cuando el sensor falla y protege el alta con un PIN de encargado. Encontramos 9 fallas (1 crítica, 3 altas, 3 medias y 2 bajas); la más grave es que la notebook no anota ninguna marca porque equipo y programa no usan el mismo formato ni la misma velocidad. También que el manual describe otra versión del equipo, que el alta borra una huella ya cargada sin avisar y que los PIN están escritos en el código público.
+
+Los informes completos están en el repositorio: `docs/SMAT/documentacion-final/TESTING-CRUZADO.md` y `TESTING-CRUZADO-TOUCH-ID.md`.
 
 ---
 

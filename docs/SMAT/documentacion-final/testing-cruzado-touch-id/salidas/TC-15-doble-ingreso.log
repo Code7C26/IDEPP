@@ -1,0 +1,44 @@
+[   0.50s] SERIAL 
+[   0.50s] SERIAL Sistema de control de personal
+[   0.50s] SERIAL Escaneando bus I2C...
+[   0.50s] SERIAL I2C encontrado en 0x27
+[   0.50s] LCD [Iniciando...    ] [                ]
+[   1.00s] SERIAL Sensor de huella conectado.
+[   1.00s] SERIAL Huellas almacenadas: 1
+[   1.00s] LCD [Huella: OK      ] [Sistema listo   ]
+[   3.50s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[   3.50s] TECLA A
+[   3.50s] LCD [INGRESO         ] [Apoye huella    ]
+[   3.50s] DEDO apoya lucia
+[   3.50s] SERIAL Huella reconocida. ID = 1
+[   3.50s] DEDO retira
+[   3.50s] LCD [INGRESO OK      ] [Empleado 1      ]
+[   3.50s] SERIAL 
+[   3.50s] SERIAL ==============================
+[   3.50s] SERIAL NUEVO REGISTRO
+[   3.50s] SERIAL Tiempo: 3 segundos
+[   3.50s] SERIAL ID: 1
+[   3.50s] SERIAL Empleado: Empleado 1
+[   3.50s] SERIAL Movimiento: INGRESO
+[   3.50s] SERIAL Metodo: HUELLA
+[   3.50s] SERIAL ==============================
+[   3.50s] SERIAL 
+[   6.00s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[   6.50s] TECLA A
+[   6.50s] LCD [INGRESO         ] [Apoye huella    ]
+[   6.50s] DEDO apoya lucia
+[   6.50s] SERIAL Huella reconocida. ID = 1
+[   6.50s] DEDO retira
+[   6.50s] LCD [INGRESO OK      ] [Empleado 1      ]
+[   6.50s] SERIAL 
+[   6.50s] SERIAL ==============================
+[   6.50s] SERIAL NUEVO REGISTRO
+[   6.50s] SERIAL Tiempo: 6 segundos
+[   6.50s] SERIAL ID: 1
+[   6.50s] SERIAL Empleado: Empleado 1
+[   6.50s] SERIAL Movimiento: INGRESO
+[   6.50s] SERIAL Metodo: HUELLA
+[   6.50s] SERIAL ==============================
+[   6.50s] SERIAL 
+[   9.00s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[  13.00s] FIN (sin más eventos) · pantalla final: LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]

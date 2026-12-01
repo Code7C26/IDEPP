@@ -1,0 +1,18 @@
+sensor 1
+huella 1 lucia
+huella 2 martin
+tecla A
+dedo extrano
+quitar
+esperar 300
+dedo extrano
+quitar
+esperar 300
+dedo extrano
+quitar
+esperar 2000
+tecla 2
+tecla 2
+tecla 2
+tecla 2
+tecla #

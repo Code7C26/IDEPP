@@ -1,0 +1,5 @@
+sensor 1
+tecla D
+tecla 5
+tecla B
+tecla #

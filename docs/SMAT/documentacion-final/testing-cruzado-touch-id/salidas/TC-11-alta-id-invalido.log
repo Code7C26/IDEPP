@@ -1,0 +1,46 @@
+[   0.50s] SERIAL 
+[   0.50s] SERIAL Sistema de control de personal
+[   0.50s] SERIAL Escaneando bus I2C...
+[   0.50s] SERIAL I2C encontrado en 0x27
+[   0.50s] LCD [Iniciando...    ] [                ]
+[   1.00s] SERIAL Sensor de huella conectado.
+[   1.00s] SERIAL Huellas almacenadas: 0
+[   1.00s] LCD [Huella: OK      ] [Sistema listo   ]
+[   3.50s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[   3.50s] TECLA C
+[   3.50s] LCD [PIN ADMIN +#    ] [                ]
+[   3.50s] TECLA 9
+[   3.50s] LCD [PIN ADMIN +#    ] [*               ]
+[   3.50s] TECLA 9
+[   3.50s] LCD [PIN ADMIN +#    ] [**              ]
+[   3.50s] TECLA 9
+[   3.50s] LCD [PIN ADMIN +#    ] [***             ]
+[   3.50s] TECLA 9
+[   3.50s] LCD [PIN ADMIN +#    ] [****            ]
+[   3.50s] TECLA #
+[   3.50s] LCD [ID huella +#    ] [                ]
+[   3.50s] TECLA 2
+[   3.50s] LCD [ID huella +#    ] [2               ]
+[   3.50s] TECLA 0
+[   3.50s] LCD [ID huella +#    ] [20              ]
+[   3.50s] TECLA 0
+[   3.50s] LCD [ID huella +#    ] [200             ]
+[   3.50s] TECLA #
+[   3.50s] LCD [ID invalido     ] [1 a 127         ]
+[   5.30s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[   7.80s] TECLA C
+[   7.80s] LCD [PIN ADMIN +#    ] [                ]
+[   7.80s] TECLA 9
+[   7.80s] LCD [PIN ADMIN +#    ] [*               ]
+[   7.80s] TECLA 9
+[   7.80s] LCD [PIN ADMIN +#    ] [**              ]
+[   7.80s] TECLA 9
+[   7.80s] LCD [PIN ADMIN +#    ] [***             ]
+[   7.80s] TECLA 9
+[   7.80s] LCD [PIN ADMIN +#    ] [****            ]
+[   7.80s] TECLA #
+[   7.80s] LCD [ID huella +#    ] [                ]
+[   7.80s] TECLA #
+[   7.80s] LCD [ID invalido     ] [1 a 127         ]
+[   9.60s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[  13.60s] FIN (sin más eventos) · pantalla final: LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]

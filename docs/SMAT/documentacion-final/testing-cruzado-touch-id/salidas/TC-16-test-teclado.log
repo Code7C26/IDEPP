@@ -1,0 +1,21 @@
+[   0.50s] SERIAL 
+[   0.50s] SERIAL Sistema de control de personal
+[   0.50s] SERIAL Escaneando bus I2C...
+[   0.50s] SERIAL I2C encontrado en 0x27
+[   0.50s] LCD [Iniciando...    ] [                ]
+[   1.00s] SERIAL Sensor de huella conectado.
+[   1.00s] SERIAL Huellas almacenadas: 0
+[   1.00s] LCD [Huella: OK      ] [Sistema listo   ]
+[   3.50s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[   3.50s] TECLA D
+[   3.50s] LCD [TEST TECLADO    ] [# para salir    ]
+[   3.50s] TECLA 5
+[   3.50s] SERIAL Tecla: 5
+[   3.50s] LCD [Tecla detectada ] [5               ]
+[   3.50s] TECLA B
+[   3.50s] SERIAL Tecla: B
+[   3.50s] LCD [Tecla detectada ] [B               ]
+[   3.50s] TECLA #
+[   3.50s] SERIAL Tecla: #
+[   3.50s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[   7.50s] FIN (sin más eventos) · pantalla final: LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]

@@ -1,0 +1,12 @@
+Compilación de src/TOUCH-ID/prueba_sensor.ino para la placa ESP32 (01/12/2026)
+
+Comando:  arduino-cli compile --fqbn esp32:esp32:esp32 --warnings all prueba_sensor
+Placa:    esp32:esp32 3.3.12
+Librerías: LiquidCrystal I2C 1.1.2 · Keypad 3.1.1 · Adafruit Fingerprint Sensor Library 2.1.4 · Wire 3.3.12
+
+Resultado: compila sin errores.
+El Sketch usa 306924 bytes (23%) del espacio de almacenamiento de programa. El máximo es 1310720 bytes.
+Las variables Globales usan 23980 bytes (7%) de la memoria dinámica, dejando 303700 bytes para las variables locales.
+
+Advertencias: ninguna en prueba_sensor.ino. Las únicas son de la librería LiquidCrystal I2C
+(usa constantes B00000100, que la placa ESP32 marca como viejas): no afectan el funcionamiento.

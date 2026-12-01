@@ -1,0 +1,71 @@
+[   0.50s] SERIAL 
+[   0.50s] SERIAL Sistema de control de personal
+[   0.50s] SERIAL Escaneando bus I2C...
+[   0.50s] SERIAL I2C encontrado en 0x27
+[   0.50s] LCD [Iniciando...    ] [                ]
+[   1.00s] SERIAL NO se encontro el sensor de huella.
+[   1.00s] LCD [Huella: ERROR   ] [Revise cables   ]
+[   3.50s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[   3.50s] TECLA A
+[   3.50s] LCD [Huella ERROR    ] [Use PIN         ]
+[   4.70s] LCD [PIN + #         ] [                ]
+[   4.70s] TECLA 0
+[   4.70s] LCD [PIN + #         ] [*               ]
+[   4.70s] TECLA 0
+[   4.70s] LCD [PIN + #         ] [**              ]
+[   4.70s] TECLA 0
+[   4.70s] LCD [PIN + #         ] [***             ]
+[   4.70s] TECLA 0
+[   4.70s] LCD [PIN + #         ] [****            ]
+[   4.70s] TECLA #
+[   4.70s] LCD [PIN incorrecto  ] [Intento 1/3     ]
+[   6.20s] LCD [PIN + #         ] [                ]
+[   6.20s] TECLA 1
+[   6.20s] LCD [PIN + #         ] [*               ]
+[   6.20s] TECLA 2
+[   6.20s] LCD [PIN + #         ] [**              ]
+[   6.20s] TECLA 3
+[   6.20s] LCD [PIN + #         ] [***             ]
+[   6.20s] TECLA 4
+[   6.20s] LCD [PIN + #         ] [****            ]
+[   6.20s] TECLA #
+[   6.20s] LCD [PIN incorrecto  ] [Intento 2/3     ]
+[   7.70s] LCD [PIN + #         ] [                ]
+[   7.70s] TECLA 4
+[   7.70s] LCD [PIN + #         ] [*               ]
+[   7.70s] TECLA 3
+[   7.70s] LCD [PIN + #         ] [**              ]
+[   7.70s] TECLA 2
+[   7.70s] LCD [PIN + #         ] [***             ]
+[   7.70s] TECLA 1
+[   7.70s] LCD [PIN + #         ] [****            ]
+[   7.70s] TECLA #
+[   7.70s] LCD [PIN incorrecto  ] [Intento 3/3     ]
+[   9.20s] LCD [ACCESO BLOQ.    ] [Intente despues ]
+[  12.20s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[  15.70s] TECLA A
+[  15.70s] LCD [Huella ERROR    ] [Use PIN         ]
+[  16.90s] LCD [PIN + #         ] [                ]
+[  16.90s] TECLA 3
+[  16.90s] LCD [PIN + #         ] [*               ]
+[  16.90s] TECLA 3
+[  16.90s] LCD [PIN + #         ] [**              ]
+[  16.90s] TECLA 3
+[  16.90s] LCD [PIN + #         ] [***             ]
+[  16.90s] TECLA 3
+[  16.90s] LCD [PIN + #         ] [****            ]
+[  16.90s] TECLA #
+[  16.90s] LCD [PIN correcto    ] [                ]
+[  17.60s] LCD [INGRESO OK      ] [Empleado 3      ]
+[  17.60s] SERIAL 
+[  17.60s] SERIAL ==============================
+[  17.60s] SERIAL NUEVO REGISTRO
+[  17.60s] SERIAL Tiempo: 17 segundos
+[  17.60s] SERIAL ID: 3
+[  17.60s] SERIAL Empleado: Empleado 3
+[  17.60s] SERIAL Movimiento: INGRESO
+[  17.60s] SERIAL Metodo: PIN
+[  17.60s] SERIAL ==============================
+[  17.60s] SERIAL 
+[  20.10s] LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
+[  24.10s] FIN (sin más eventos) · pantalla final: LCD [A:IN   B:OUT    ] [C:Alta D:Test   ]
