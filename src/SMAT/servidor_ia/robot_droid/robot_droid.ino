@@ -32,7 +32,6 @@
 //
 //  Piezas que todavía faltan (el robot anda igual sin ellas):
 //  - Sensor de distancia que mida bien: el VL53L0X actual no mide.
-//  - Placa de servos PCA9685 sin energía de 5V: los servos no se mueven.
 // ============================================================
 
 #include <WiFi.h>
@@ -84,7 +83,7 @@ const int PANT_BLK = 21;
 const int PIN_SDA = 8;
 const int PIN_SCL = 9;
 
-// Amplificador MAX98357A (Vin en 3V3: el pin 5V de esta placa no da 5V sin soldar IN-OUT)
+// Amplificador MAX98357A (Vin en 5V regulados de la batería: suena más fuerte. Con 3V3 también anda)
 const int PIN_BCLK = 15;
 const int PIN_LRC  = 16;
 const int PIN_DIN  = 17;
@@ -92,7 +91,19 @@ const int PIN_DIN  = 17;
 // ---------- 3. AJUSTES ----------
 const int VELOCIDAD_RUTA = 200;             // 0 a 255: velocidad al recorrer la ruta
 const int VELOCIDAD_GIRO = 170;             // velocidad al corregir para volver a la línea
-const int VELOCIDAD_MAX = 220;              // 0 a 255: lo más rápido con el joystick al fondo
+const int VELOCIDAD_MAX = 230;              // 0 a 255: lo más rápido con el joystick al fondo (25/11: 150 era muy lento; si el driver quema, bajarlo)
+// Ajuste de cada rueda, en % (100 = sin cambio). La izquierda giraba más rápido que la derecha (25/11),
+// así que la frenamos un poco. Si el robot se sigue yendo para la DERECHA, bajar AJUSTE_IZQ;
+// si ahora se va para la IZQUIERDA, subirlo.
+const int AJUSTE_IZQ = 100;
+const int AJUSTE_DER = 100;
+// Arreglos de cables desde el código (así no hay que mover cables):
+// - Si una rueda gira al revés: poner en true el INVERTIR de su motor (A = salidas AO1/AO2, B = BO1/BO2).
+// - Si el joystick dobla para el lado contrario (los motores están en el lado opuesto): CAMBIAR_LADOS = true.
+// (25/11: después de intercambiar los motores entre AO y BO, los dos giraban al revés.)
+const bool INVERTIR_A = true;
+const bool INVERTIR_B = true;
+const bool CAMBIAR_LADOS = true;    // 01/12: el joystick doblaba al revés
 const int UMBRAL_NEGRO = 2000;              // 0 a 4095. MENOS que esto = el sensor ve NEGRO (ver /sensores)
 const int DISTANCIA_MINIMA = 200;           // mm. Si hay algo más cerca, frena (200 mm = 20 cm)
 const unsigned long TIEMPO_ALERTA = 10000;  // ms que queda frenado con la alerta (10 s)
@@ -156,27 +167,40 @@ volatile unsigned long marcasContadas = 0;
 // MOTORES
 // ============================================================
 // vel: positivo = adelante, negativo = atrás, 0 = frenado
+// Mueve UN motor del driver (A o B). Si ese motor está marcado para invertir, gira al revés.
 void motor(int pinPwm, int pin1, int pin2, int vel) {
+  if ((pinPwm == PWMA && INVERTIR_A) || (pinPwm == PWMB && INVERTIR_B)) vel = -vel;
   digitalWrite(pin1, vel > 0 ? HIGH : LOW);
   digitalWrite(pin2, vel < 0 ? HIGH : LOW);
   ledcWrite(pinPwm, abs(vel));
 }
+// Mueve las dos ruedas pensando en la izquierda y la derecha DEL ROBOT (mirándolo desde atrás).
+// Acá se aplican el ajuste de velocidad de cada rueda y el cambio de lados (CAMBIAR_LADOS).
+void ruedas(int izq, int der) {
+  izq = izq * AJUSTE_IZQ / 100;
+  der = der * AJUSTE_DER / 100;
+  if (CAMBIAR_LADOS) {
+    motor(PWMA, AIN1, AIN2, der);
+    motor(PWMB, BIN1, BIN2, izq);
+  } else {
+    motor(PWMA, AIN1, AIN2, izq);
+    motor(PWMB, BIN1, BIN2, der);
+  }
+}
 void frenar() {
-  motor(PWMA, AIN1, AIN2, 0);
-  motor(PWMB, BIN1, BIN2, 0);
+  ruedas(0, 0);
   moviendose = false;
 }
-void adelante() { motor(PWMA, AIN1, AIN2, VELOCIDAD_RUTA);  motor(PWMB, BIN1, BIN2, VELOCIDAD_RUTA); }
-void girarIzq() { motor(PWMA, AIN1, AIN2, -VELOCIDAD_GIRO); motor(PWMB, BIN1, BIN2, VELOCIDAD_GIRO); }
-void girarDer() { motor(PWMA, AIN1, AIN2, VELOCIDAD_GIRO);  motor(PWMB, BIN1, BIN2, -VELOCIDAD_GIRO); }
+void adelante() { ruedas(VELOCIDAD_RUTA, VELOCIDAD_RUTA); }
+void girarIzq() { ruedas(-VELOCIDAD_GIRO, VELOCIDAD_GIRO); }
+void girarDer() { ruedas(VELOCIDAD_GIRO, -VELOCIDAD_GIRO); }
 
 // Joystick: x de -100 (izquierda) a 100 (derecha), y de -100 (atrás) a 100 (adelante).
 // Para girar, una rueda va más rápido que la otra (como un tanque).
 void manejar(int x, int y) {
   int izq = constrain(y + x, -100, 100);
   int der = constrain(y - x, -100, 100);
-  motor(PWMA, AIN1, AIN2, izq * VELOCIDAD_MAX / 100);
-  motor(PWMB, BIN1, BIN2, der * VELOCIDAD_MAX / 100);
+  ruedas(izq * VELOCIDAD_MAX / 100, der * VELOCIDAD_MAX / 100);
   moviendose = (izq != 0 || der != 0);
 }
 
@@ -259,8 +283,14 @@ void iniciarPantalla() {
 }
 
 // Pinta un rectángulo: esquina de arriba a la izquierda (x, y), ancho y alto
+const bool PANTALLA_DADA_VUELTA = true;   // 30/11: la pantalla está montada al revés → dibujar girado 180°
+
 void rectangulo(int x, int y, int ancho, int alto, uint16_t color) {
   if (ancho <= 0 || alto <= 0) return;
+  if (PANTALLA_DADA_VUELTA) {   // el mismo rectángulo, pero en el lugar espejado
+    x = 240 - x - ancho;
+    y = 240 - y - alto;
+  }
   int x2 = x + ancho - 1;
   int y2 = y + alto - 1;
   pantallaOrden(0x2A);
@@ -327,6 +357,19 @@ void moverServo(int canal, int angulo) {
   Wire.endTransmission();
 }
 
+// Deja el servo "suelto": sin señal, no hace fuerza (si se traba contra un tope, no se calienta)
+void soltarServo(int canal) {
+  Wire.beginTransmission(DIRECCION_PCA);
+  Wire.write(0x06 + 4 * canal);
+  Wire.write(0); Wire.write(0);
+  Wire.write(0); Wire.write(0x10);   // bit "siempre apagado"
+  Wire.endTransmission();
+}
+
+bool hayServos = false;
+int anguloActual[16];           // dónde está cada servo ahora
+bool servoActivo[16];                  // true = está haciendo fuerza (gasta pila); false = suelto
+
 void iniciarServos() {
   Wire.beginTransmission(DIRECCION_PCA);
   if (Wire.endTransmission() != 0) {
@@ -338,8 +381,120 @@ void iniciarServos() {
   escribirPCA(0x00, 0x20);   // despertar
   delay(5);
   escribirPCA(0x00, 0xA0);
-  for (int canal = 0; canal < 16; canal++) moverServo(canal, 90);
-  Serial.println("Servos centrados en 90 grados");
+  // Al prender, TODOS quedan sueltos (sin hacer fuerza). Solo se mueven cuando los usamos:
+  // así un servo mal centrado no queda empujando contra un tope (29/11: el del canal 0 hacía fuerza).
+  for (int canal = 0; canal < 16; canal++) { soltarServo(canal); anguloActual[canal] = 90; servoActivo[canal] = false; }
+  hayServos = true;
+  Serial.println("Servos sueltos (sin fuerza) hasta que se usen");
+}
+
+// ---------- MOVIMIENTOS AUTOMÁTICOS DEL CUERPO ----------
+// Cada parte tiene su servo. Los números son los canales de la placa PCA9685 (0 a 15).
+// Mapa probado el 30/11 con /servo?c=N&a=X. Derecha/izquierda = como si fueras el robot.
+// -1 = esa parte no se usa.
+const int SERVO_CABEZA    = 1;    // gira la cabeza: 90 = al frente, menos = a la derecha, más = a la izquierda
+const int SERVO_OJO_IZQ   = 4;    // 60 = arriba, 120 = abajo
+const int SERVO_OJO_DER   = 8;    // al revés (montado en espejo): 120 = arriba, 60 = abajo
+const int SERVO_CEJA_IZQ  = 7;    // 60 = arriba
+const int SERVO_CEJA_DER  = 5;    // al revés: 120 = arriba
+const int SERVO_BRAZO_IZQ = 13;   // al revés (en espejo): 60 = arriba, 120 = abajo (corregido 01/12)
+const int SERVO_BRAZO_DER = 12;   // 120 = arriba, 60 = abajo
+// 01/12: el cuello está trabado a mano y sus servos desconectados (canales 0 y 3 libres).
+
+const int GIRO_CABEZA = 45;     // cuántos grados gira la cabeza al doblar con el joystick
+const int BALANCEO_BRAZOS = 20; // cuántos grados se balancean los brazos al andar
+const int BRAZO_ARRIBA = 120;     // 01/12: al doblar, sube el brazo de ese lado (como la ceja)
+const int BRAZO_IZQ_REPOSO = 75;  // 01/12: a la misma altura que el derecho (va en espejo); siempre sostenido (suelto caía sobre la rueda)
+const int PASO_SERVO = 3;       // grados por paso: más chico = movimiento más suave y lento
+
+unsigned long ultimoPasoServos = 0;
+unsigned long servosLibresDesde = 0;   // tras una prueba con /servo, los automáticos esperan un rato
+
+// Lleva un servo de a poco hacia el ángulo que queremos (así no da tirones ni pide tanta corriente).
+//   soltarAlLlegar = true: esa parte no se usa ahora → vuelve a su lugar y se suelta (deja de gastar).
+//   Si ya estaba suelto, no lo toca: así solo trabajan los servos que hacen falta.
+void ponerServo(int canal, int destino, bool soltarAlLlegar) {
+  if (canal < 0) return;
+  if (soltarAlLlegar && !servoActivo[canal]) return;
+  destino = constrain(destino, 0, 180);
+  int actual = anguloActual[canal];
+  if (actual == destino) {
+    if (soltarAlLlegar) { soltarServo(canal); servoActivo[canal] = false; }
+    else if (!servoActivo[canal]) { moverServo(canal, actual); servoActivo[canal] = true; }
+    return;
+  }
+  if (actual < destino) actual = min(actual + PASO_SERVO, destino);
+  else                  actual = max(actual - PASO_SERVO, destino);
+  anguloActual[canal] = actual;
+  moverServo(canal, actual);
+  servoActivo[canal] = true;
+}
+
+// Ojos y cejas: "cuanto" va de -100 (abajo) a 100 (arriba). Los del lado derecho van al revés.
+int alturaIzq(int cuanto) { return 90 - cuanto * 30 / 100; }   // 100 → 60 (arriba)
+int alturaDer(int cuanto) { return 90 + cuanto * 30 / 100; }   // 100 → 120 (arriba)
+
+// Se llama todo el tiempo desde el loop: decide qué servos usar según lo que hace el robot.
+// Para no gastar pila, SOLO se mueven los que hacen falta; los demás vuelven al medio y se sueltan.
+void moverCuerpo(unsigned long ahora) {
+  if (!hayServos || ahora < servosLibresDesde) return;
+  if (ahora - ultimoPasoServos < 20) return;   // un paso cada 20 ms
+  ultimoPasoServos = ahora;
+
+  // Por defecto (QUIETO): cada parte vuelve a su lugar y se suelta
+  int cabeza = 90, cejaIzq = 0, cejaDer = 0, brazoIzq = 90, brazoDer = 90;
+  bool usaCabeza = false, usaCejaIzq = false, usaCejaDer = false, usaBrazoIzq = false, usaBrazoDer = false;
+
+  if (enAlerta) {
+    // ALERTA (dura poco): cejas arriba (sorprendido) y agita los brazos
+    cejaIzq = 100; cejaDer = 100;         usaCejaIzq = usaCejaDer = true;
+    bool arriba = (ahora / 300) % 2;
+    brazoIzq = arriba ? 130 : 70;
+    brazoDer = arriba ? 70 : 130;         usaBrazoIzq = usaBrazoDer = true;
+  } else if (moviendose) {
+    // ANDANDO: la cabeza mira hacia donde dobla y suben la ceja y el brazo de ese lado
+    int giro = (modo == REMOTO) ? joyX : 0;            // -100 izquierda ... 100 derecha
+    cabeza = 90 - giro * GIRO_CABEZA / 100;            // 01/12: con "+" miraba al lado contrario (Morena)
+    usaCabeza = true;
+    if (giro > 30)  { cejaDer = 100; usaCejaDer = true; brazoDer = BRAZO_ARRIBA; usaBrazoDer = true; }
+    if (giro < -30) { cejaIzq = 100; usaCejaIzq = true; brazoIzq = 180 - BRAZO_ARRIBA; usaBrazoIzq = true; }   // 01/12: el izquierdo va en espejo (60 = arriba)
+  }
+
+  ponerServo(SERVO_CABEZA, cabeza, !usaCabeza);
+  ponerServo(SERVO_CEJA_IZQ, alturaIzq(cejaIzq), !usaCejaIzq);
+  ponerServo(SERVO_CEJA_DER, alturaDer(cejaDer), !usaCejaDer);
+  ponerServo(SERVO_BRAZO_IZQ, usaBrazoIzq ? brazoIzq : BRAZO_IZQ_REPOSO, false);   // nunca se suelta (chocaba la rueda)
+  ponerServo(SERVO_BRAZO_DER, brazoDer, !usaBrazoDer);
+  ponerServo(SERVO_OJO_IZQ, 90, true);   // los ojos por ahora no se usan solos
+  ponerServo(SERVO_OJO_DER, 90, true);
+}
+
+// Pedido desde /servo (se hace en el loop, no en el servidor web, para no pisar los cables I2C)
+volatile int pedirServoCanal = -1;
+volatile int pedirServoAngulo = -1;   // -1 = "saludar" (poquito a cada lado), -2 = soltar
+const int SALUDO = 15;                 // grados que se mueve al saludar (poquito, por si choca)
+
+void probarServoPedido() {
+  if (pedirServoCanal < 0 || !hayServos) return;
+  int canal = pedirServoCanal, angulo = pedirServoAngulo;
+  pedirServoCanal = -1;
+  if (angulo == -2) {
+    soltarServo(canal);
+    servoActivo[canal] = false;
+    servosLibresDesde = millis() + 5000;
+    Serial.println("Servo canal " + String(canal) + " suelto");
+    return;
+  }
+  if (angulo < 0) {   // saludar alrededor de donde está, y volver ahí
+    angulo = anguloActual[canal];
+    moverServo(canal, constrain(angulo - SALUDO, 0, 180)); delay(400);
+    moverServo(canal, constrain(angulo + SALUDO, 0, 180)); delay(400);
+  }
+  moverServo(canal, angulo);
+  anguloActual[canal] = angulo;
+  servoActivo[canal] = true;   // después de la prueba, vuelve al medio y se suelta solo
+  servosLibresDesde = millis() + 5000;   // 5 s sin movimientos automáticos para que se vea la prueba
+  Serial.println("Servo canal " + String(canal) + " -> " + String(angulo) + " grados");
 }
 
 // ============================================================
@@ -639,6 +794,23 @@ esp_err_t olvidarWifi(httpd_req_t* pedido) {
   return ESP_OK;
 }
 
+// /servo?c=3          -> el servo del canal 3 "saluda" (15° a cada lado y vuelve) para ver cuál es
+// /servo?c=3&a=45     -> lleva el servo del canal 3 a 45 grados
+// /servo?c=3&soltar=1 -> lo deja suelto, sin hacer fuerza
+esp_err_t probarServo(httpd_req_t* pedido) {
+  String c = leerDato(pedido, "c");
+  String a = leerDato(pedido, "a");
+  int canal = c.toInt();
+  if (c.length() == 0 || canal < 0 || canal > 15) return contestar(pedido, "400 Bad Request", "Usar /servo?c=0 (canal de 0 a 15) y opcional &a=angulo (0 a 180)");
+  if (!hayServos) return contestar(pedido, "409 Conflict", "No encuentro la placa de servos (PCA9685)");
+  bool soltar = leerDato(pedido, "soltar").length() > 0;
+  pedirServoAngulo = soltar ? -2 : (a.length() ? constrain(a.toInt(), 0, 180) : -1);
+  pedirServoCanal = canal;
+  if (soltar) return contestar(pedido, "200 OK", "Canal " + c + " suelto (sin fuerza)");
+  return contestar(pedido, "200 OK", a.length() ? "Canal " + c + " a " + String((int)pedirServoAngulo) + " grados"
+                                                : "Canal " + c + ": se mueve un poquito a cada lado y vuelve. ¿Qué parte se movió?");
+}
+
 // Contesta "droid-robot": así la IA lo encuentra en la red aunque la PC no encuentre droid-robot.local
 esp_err_t quienSos(httpd_req_t* pedido) { return contestar(pedido, "200 OK", "droid-robot"); }
 
@@ -672,6 +844,7 @@ void iniciarServidor() {
   agregarDireccion(servidor, "/sensores", HTTP_GET, verSensores);
   agregarDireccion(servidor, "/olvidar-wifi", HTTP_GET, olvidarWifi);
   agregarDireccion(servidor, "/quien-sos", HTTP_GET, quienSos);
+  agregarDireccion(servidor, "/servo", HTTP_GET, probarServo);
 }
 
 // ============================================================
@@ -693,8 +866,8 @@ const char* buscarOrden(const String& respuesta) {
 
 bool leerRuta() {
   HTTPClient http;
-  http.setConnectTimeout(3000);
-  http.setTimeout(3000);
+  http.setConnectTimeout(15000);   // 01/12: la página en Render tarda hasta ~30 s si estaba dormida
+  http.setTimeout(15000);
   http.begin(String(URL_BACKEND) + "/robot/ruta");
   http.addHeader("X-API-KEY", ROBOT_API_KEY);
   int codigo = http.GET();
@@ -734,8 +907,8 @@ void tareaWeb(void*) {
     cuerpo += "}";
 
     HTTPClient http;
-    http.setConnectTimeout(3000);
-    http.setTimeout(3000);
+    http.setConnectTimeout(15000);   // 01/12: ídem (corre en el otro núcleo: no traba al robot)
+    http.setTimeout(15000);
     http.begin(String(URL_BACKEND) + "/robot/reporte");
     http.addHeader("X-API-KEY", ROBOT_API_KEY);
     http.addHeader("Content-Type", "application/json");
@@ -823,6 +996,10 @@ void loop() {
     pedirMarcha = -1;
   }
 
+  // Servos: prueba pedida desde /servo y movimientos automáticos del cuerpo
+  probarServoPedido();
+  moverCuerpo(ahora);
+
   // Alerta nueva: frena, signo de peligro y alarma (si llega otra, vuelve a contar desde ahora)
   if (pedirAlerta) {
     inicioAlerta = ahora;
@@ -846,8 +1023,7 @@ void loop() {
   // Prueba de un motor desde /prueba
   if (pedirPrueba) {
     pedirPrueba = false;
-    motor(PWMA, AIN1, AIN2, pruebaIzq);
-    motor(PWMB, BIN1, BIN2, pruebaDer);
+    ruedas(pruebaIzq, pruebaDer);
     delay(1000);
     frenar();
   }
