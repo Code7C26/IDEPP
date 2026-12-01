@@ -9,7 +9,7 @@ Etapa 6 del proyecto: el equipo de DROID-E3D prueba el producto del otro equipo 
 | **Equipo evaluado** | Touch ID: Alexandra, Sol y Lola |
 | **Equipo evaluador** | DROID-E3D: Tiziano y Morena |
 | **Fecha de la prueba** | 01 / 12 / 2026 |
-| **Cómo se probó** | Con ayuda de Claude: el firmware se compiló para la placa y se ejecutó **sin cambios** en un simulador; el programa de la notebook se corrió con un puerto serie simulado. No tuvimos el equipo armado en la mano (ver 1) |
+| **Cómo se probó** | El firmware se compiló para la placa y se ejecutó **sin cambios** en un simulador; el programa de la notebook se corrió con un puerto serie simulado. No tuvimos el equipo armado en la mano (ver 1) |
 
 ---
 
