@@ -194,9 +194,9 @@ Estados: Abierto → En corrección → Corregido → Verificado por el evaluado
 
 | | |
 |---|---|
-| Casos ejecutados por nosotros | 8 de 36 (sección 4.8) |
-| Casos correctos / con falla (nuestros) | 8 / 0 |
-| Casos ejecutados por el otro grupo | ____ de 28 |
+| Casos ejecutados por nosotros | 7 de 36 (sección 4.8) |
+| Casos correctos / con falla (nuestros) | 7 / 0 |
+| Casos ejecutados por el otro grupo | ____ de 29 |
 | Casos correctos / con falla (otro grupo) | ____ / ____ |
 | Bugs encontrados hasta ahora | 1 (media): BUG-01 |
 | Bugs: críticos / altos / medios / bajos | 0 / 0 / 1 / 0 |
