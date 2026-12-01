@@ -166,7 +166,3 @@ Las correcciones las hace el equipo de Touch ID en su código; nosotros no tocam
 **Conclusión:** el equipo de Touch ID funciona bien por su cuenta: compila, marca ingresos y egresos con huella, ofrece el PIN cuando el sensor falla y protege el alta con un PIN de encargado. Los problemas están en las uniones: entre el equipo y la notebook (hoy la planilla queda vacía), y entre el equipo y el manual (cuentan dos versiones distintas). Lo más urgente para la defensa es T-BUG-01, que es un cambio de dos líneas, y alinear el manual; después, que el alta no borre huellas y que los PIN no estén en el código público.
 
 **Qué aprendimos al probar un producto con hardware:** que sin el equipo en la mano igual se puede probar mucho si se separa el programa del hardware: el mismo `prueba_sensor.ino` corrió en la PC con una pantalla, un teclado y un sensor simulados, y así encontramos fallas que con el equipo hubieran costado horas de repetir (como esperar 10 minutos frente a la pantalla). Y que la falla más grave no estaba en ninguna de las dos partes, sino en cómo se hablan.
-
----
-
-*Las personas de los guiones (Lucía, Martín, Pablo, Sofía) son de ejemplo, igual que en el manual. No se usaron huellas reales.*

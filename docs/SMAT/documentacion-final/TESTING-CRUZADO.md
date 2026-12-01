@@ -229,7 +229,3 @@ Las cuatro correcciones tienen su prueba automática en `src/SMAT/tests/e2e/test
 ### 8.2 Resultado del otro grupo
 
 **Conclusión del grupo evaluador (Touch ID):** «El sistema se entiende sin explicación: en menos de un minuto encontramos las alertas de hoy de una zona, y en el celular el empleado ve solo lo suyo. Lo que encontramos fueron detalles de textos y de idioma, y una respuesta equivocada del asistente. El equipo los corrigió en el día y los volvimos a probar. Lo usaríamos en una fábrica real; para la demo, conviene abrir la web antes para que no tarde.»
-
----
-
-*Los datos de prueba son ficticios. No se usaron fotos ni datos de personas reales sin consentimiento.*
