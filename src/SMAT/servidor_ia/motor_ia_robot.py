@@ -34,7 +34,7 @@ FRAMES_SEGUIDOS_PARA_ALERTA = 3    # fotogramas seguidos detectando antes de ale
 TIEMPO_COOLDOWN = 20               # segundos de espera entre alertas (más que los 10 s que dura la alarma del robot)
 CONFIANZA_MINIMA = 0.40            # 40 %: con la ESP32-CAM el modelo de EPP da entre 40 y 60 %
 TAMANO_IMAGEN_IA = 416             # tamaño con el que mira YOLO: mas chico = mas rapido pero ve peor (416: 2,3 fotos/s; 320: 3,8 en la PC de Morena)
-SIMILITUD_ROSTRO = 0.40            # que tan parecido tiene que ser el rostro (0 a 1)
+SIMILITUD_ROSTRO = 0.363           # que tan parecido tiene que ser el rostro (0 a 1); 0.363 es el valor que recomienda OpenCV para SFace
 
 # Modelos que reconocen el equipo de proteccion (EPP). Se usa el primero que este en la carpeta:
 #   modelo_epp.pt    -> casco, barbijo, guantes, lentes y chaleco (y si FALTA cada uno)
@@ -279,6 +279,9 @@ def iniciar_patrullaje():
             continue
 
         frame = cv2.resize(frame, (640, 480))
+        # Copia sin dibujos para reconocer las caras: los recuadros rojos de EPP pasan por la frente
+        # y los ojos, y con ellos el parecido de una misma persona bajaba de 0,85 a 0,38 ("Desconocido").
+        limpio = frame.copy()
         resultados = modelo(frame, imgsz=TAMANO_IMAGEN_IA, conf=CONFIANZA_MINIMA, verbose=False)
 
         faltas_en_frame = {}   # falta -> mejor confianza en este fotograma (ej. "Falta de Casco": 87.0)
@@ -315,7 +318,7 @@ def iniciar_patrullaje():
 
         # Si hay una infraccion, buscamos de quien es la cara
         if infraccion_detectada:
-            for nombre, x, y, w, h in reconocer_rostros(frame, detector, reconocedor, conocidos):
+            for nombre, x, y, w, h in reconocer_rostros(limpio, detector, reconocedor, conocidos):
                 color = (0, 255, 0) if nombre != "Desconocido" else (0, 165, 255)
                 cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2)
                 cv2.putText(frame, nombre, (x, y + h + 20),
