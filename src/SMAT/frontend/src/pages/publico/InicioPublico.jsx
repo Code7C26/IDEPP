@@ -94,6 +94,11 @@ export default function InicioPublico() {
         </Link>
       </Seccion>
 
+      <Seccion gris antetitulo={t('Un taller de verdad')}
+               descripcion={t('El taller de carpintería del obraje, con las medidas que tomamos con un escaneo 3D. Así recorre el robot los pasillos entre bancos y máquinas.')}>
+        <RenderEmbebido archivo="taller-carpinteria" titulo="DROID-E3D en el taller de carpintería: render con las medidas reales" />
+      </Seccion>
+
       <Seccion gris antetitulo={t('Por qué DROID-E3D')} titulo={t('Control continuo del equipo de protección, sin perseguir a nadie')}
                descripcion={t('Pensado para PyMEs industriales que quieren cumplir con la normativa de seguridad e higiene sin sumar supervisores.')}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

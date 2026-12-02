@@ -859,7 +859,7 @@ th { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05e
       g.fillStyle = c; g.font = 'bold 15px monospace'; g.textAlign = 'center'; g.fillText(texto, 64, 26);
       if (modo === 'escaneo') { g.fillRect(14, 40, 100 * progresoScan, 8); g.strokeStyle = c; g.strokeRect(14, 40, 100, 8); }
       if (modo === 'ok') { g.lineWidth = 5; g.strokeStyle = c; g.beginPath(); g.moveTo(52, 44); g.lineTo(60, 52); g.lineTo(78, 36); g.stroke(); }
-      if (modo === 'alerta') { g.font = 'bold 13px monospace'; g.fillText('MÁQUINA DETENIDA', 64, 50); }
+      if (modo === 'alerta') { g.font = 'bold 13px monospace'; g.fillText('ALARMA EN ZONA', 64, 50); }
     }
     lcdTex.needsUpdate = true;
   }
@@ -890,7 +890,7 @@ th { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05e
     const p = ruta.getPointAt(s), t = ruta.getTangentAt(s);
     if (estado === 'patrulla') {
       const antes = s;
-      s = (s + dt * 0.6 / largoRuta) % 1;
+      s = ((s + dt * 0.6 / largoRuta) % 1 + 1) % 1;
       if (s < antes) OPERARIOS.forEach(o => o.revisado = false);       // vuelta nueva
       orugas.forEach(tx => tx.offset.y -= dt * 0.6 * 1.6);
       for (const o of OPERARIOS) {
@@ -1004,7 +1004,8 @@ th { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05e
   const reloj = document.getElementById('clock');
   let ultimo = performance.now(), ultimoReloj = 0;
   function cuadro(ahora) {
-    const dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora;
+    // el primer cuadro puede traer una hora anterior a «ultimo»: nunca un paso negativo
+    const dt = Math.max(0, Math.min(0.05, (ahora - ultimo) / 1000)); ultimo = ahora;
     if (!pausado) paso(dt * velocidad, ahora);
     moverCamara(dt);
     controls.update();

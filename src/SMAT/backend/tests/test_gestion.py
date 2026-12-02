@@ -23,6 +23,29 @@ def test_crud_de_zonas(cliente, encargada, empleado):
     assert cliente.delete(f"/api/zones/{r.json['id']}", headers=encargada).status_code == 200
 
 
+def test_render_3d_de_una_zona(cliente, encargada):
+    """Cada zona puede tener un render 3D (archivo de frontend/public/robot3d); por defecto no tiene."""
+    assert cliente.get("/api/zones/1", headers=encargada).json["render"] is None
+    r = cliente.put("/api/zones/1", json={"render": "taller-carpinteria"}, headers=encargada)
+    assert r.status_code == 200 and r.json["render"] == "taller-carpinteria"
+    assert cliente.put("/api/zones/1", json={"render": "../../etc/passwd"}, headers=encargada).status_code == 400
+    assert cliente.put("/api/zones/1", json={"render": ""}, headers=encargada).json["render"] is None
+    assert cliente.post("/api/zones", json={"nombre": "Con render", "render": "taller-carpinteria"}, headers=encargada).json["render"] == "taller-carpinteria"
+
+
+def test_la_columna_render_se_agrega_sola(cliente):
+    """Una base creada antes del 02/12 no tiene la columna: el servidor la agrega al arrancar, sin tocar los datos."""
+    from app import agregar_columnas_nuevas, app as aplicacion
+    from models import Zona, db
+    with aplicacion.app_context():
+        db.session.execute(db.text("ALTER TABLE zonas DROP COLUMN render"))
+        db.session.commit()
+        agregar_columnas_nuevas()
+        agregar_columnas_nuevas()          # la segunda vez no hace nada
+        assert "render" in {c["name"] for c in db.inspect(db.engine).get_columns("zonas")}
+        assert Zona.query.count() == 4
+
+
 def test_una_zona_vieja_con_guantes_deja_de_pedirlos(cliente, encargada):
     """Una base de antes del 17/11 puede tener zonas con guantes: se leen sin ellos, y al guardarla quedan afuera."""
     with aplicacion.app_context():

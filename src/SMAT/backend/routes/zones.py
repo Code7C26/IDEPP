@@ -1,6 +1,6 @@
 from flask import Blueprint, request
 
-from models import EPP_VALIDOS, db, Zona, Usuario, Incidencia
+from models import EPP_VALIDOS, RENDERS_ZONA, db, Zona, Usuario, Incidencia
 from utils.auditoria import registrar
 from utils.decoradores import token_required, rol_requerido, sesion_o_api_key
 from utils.validacion import es_entero, leer_json, texto
@@ -32,6 +32,12 @@ def aplicar_datos(zona, data, es_nueva):
         if not isinstance(epp, list) or any(not isinstance(e, str) or e not in EPP_VALIDOS for e in epp):
             return f"epp_requerido solo puede tener: {', '.join(EPP_VALIDOS)}"
         zona.epp_requerido = ",".join(dict.fromkeys(epp))   # sin repetidos
+
+    if "render" in data:
+        render = data["render"] or None
+        if render is not None and render not in RENDERS_ZONA:
+            return f"render solo puede ser: {', '.join(RENDERS_ZONA)} (o vacío)"
+        zona.render = render
 
     for campo in ("grilla_x", "grilla_y", "ancho", "alto"):
         if campo in data:

@@ -72,11 +72,14 @@ def test_ingresar_lleva_al_login_o_a_la_app(base_limpia, abrir):
 
 
 def test_las_paginas_publicas_llevan_cada_render_en_su_lugar(base_limpia, abrir):
-    for ruta, archivo in (("/", "fabrica"), ("/como-funciona", "robot"), ("/juego", "patrulla")):
+    for ruta, archivos in (("/", ["fabrica", "taller-carpinteria"]), ("/como-funciona", ["robot"]), ("/juego", ["patrulla"])):
         pag = abrir(None, ruta)
         # Sin WebGL (GitHub Actions) la página avisa en vez de cargar el archivo
         marcos = pag.locator("iframe")
-        assert marcos.count() == 1 and f"/robot3d/{archivo}.html" in marcos.get_attribute("src") or pag.get_by_text("no puede mostrar el modelo 3D").is_visible()
+        if marcos.count() == 0:
+            assert pag.get_by_text("no puede mostrar el modelo 3D").first.is_visible()
+        else:
+            assert [m.get_attribute("src") for m in marcos.all()] == [f"/robot3d/{a}.html" for a in archivos]
         assert not pag.errores
 
 
@@ -100,6 +103,19 @@ def test_los_renders_se_ven_dentro_de_las_paginas(base_limpia, abrir_3d):
         # El iframe se ajusta a su contenido: no queda con barra de scroll propia
         assert pag.locator("iframe").first.evaluate(
             "m => m.contentDocument.documentElement.scrollHeight <= m.clientHeight + 2")
+
+
+@solo_con_video
+def test_el_taller_de_carpinteria_se_ve_en_la_portada(base_limpia, abrir_3d):
+    """El render con las medidas del escaneo (02/12/2026) va abajo de la simulación de la fábrica."""
+    pag = abrir_3d(None, "/", ancho=640, alto=700)
+    pag.evaluate("document.querySelectorAll('iframe')[1].scrollIntoView({ block: 'center' })")
+    marco = pag.frame_locator("iframe").nth(1)
+    marco.locator("canvas").wait_for(timeout=10000)
+    marco.get_by_text("El taller, medido").wait_for(timeout=5000)
+    marco.get_by_role("button", name="Desde el portón").click()
+    pag.wait_for_timeout(1500)
+    assert not pag.errores
 
 
 def _entrar_al_juego(pag, nombre):

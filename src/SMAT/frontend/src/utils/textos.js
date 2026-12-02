@@ -109,6 +109,8 @@ export const INGLES = {
   'Ver cómo funciona': 'See how it works',
   'El robot en acción': 'The robot in action',
   'Manejalo vos en el juego': 'Drive it yourself in the game',
+  'Un taller de verdad': 'A real workshop',
+  'El taller de carpintería del obraje, con las medidas que tomamos con un escaneo 3D. Así recorre el robot los pasillos entre bancos y máquinas.': 'The carpentry workshop at the sawmill, with the measurements we took with a 3D scan. This is how the robot moves along the aisles between workbenches and machines.',
   'Por qué DROID-E3D': 'Why DROID-E3D',
   'Control continuo del equipo de protección, sin perseguir a nadie': 'Continuous protective equipment checks, without chasing anyone',
   'Pensado para PyMEs industriales que quieren cumplir con la normativa de seguridad e higiene sin sumar supervisores.':

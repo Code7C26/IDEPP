@@ -4,7 +4,7 @@
 import useVentana from '../hooks/useVentana.js'
 import Icono from './Icono.jsx'
 
-const ANCHOS = { md: 'sm:max-w-md', lg: 'sm:max-w-xl' }
+const ANCHOS = { md: 'sm:max-w-md', lg: 'sm:max-w-xl', xl: 'sm:max-w-4xl' }
 
 export default function PanelLateral({ abierto, titulo, descripcion, onCerrar, children, ancho = 'md' }) {
   const ref = useVentana(abierto, onCerrar)

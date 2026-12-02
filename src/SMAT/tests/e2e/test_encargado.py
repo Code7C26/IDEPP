@@ -193,3 +193,31 @@ def test_zonas_superposicion_alta_y_borrado(base_limpia, abrir):
     pag.wait_for_timeout(900)
     assert "Zona E" not in {z["nombre"] for z in api("/zones", token=token())["zonas"]}
     assert not pag.errores
+
+
+def test_render_3d_de_una_zona(base_limpia, abrir):
+    """Se le asigna el render del taller a una zona; se ve desde su tarjeta y se puede elegir en la página del robot."""
+    pag = abrir("maria", "/app/zonas")
+    tarjeta = pag.locator("article", has=pag.get_by_role("heading", name="Zona A", exact=True))
+    assert tarjeta.get_by_text("Render 3D: sin asignar").is_visible()
+    tarjeta.get_by_role("button", name="Editar").click()
+    pag.get_by_label("Render 3D de la zona").select_option(label="Taller de carpintería")
+    pag.get_by_role("button", name="Guardar cambios").click()
+    esperar_texto(pag, "Zona guardada")
+    assert api("/zones/1", token=token())["render"] == "taller-carpinteria"
+
+    tarjeta.get_by_role("button", name="Ver render").click()
+    panel = pag.get_by_role("dialog", name="Zona A")
+    assert panel.get_by_text("Taller de carpintería").is_visible()
+    marco = panel.locator("iframe")
+    assert marco.count() == 0 and panel.get_by_text("no puede mostrar el modelo 3D").is_visible() \
+        or marco.get_attribute("src") == "/robot3d/taller-carpinteria.html?solo=escena"
+    pag.keyboard.press("Escape")
+
+    pag = abrir("maria", "/app/robot")
+    grupo = pag.get_by_role("group", name="Render 3D a mostrar")
+    assert grupo.get_by_role("button", name="Simulación de la fábrica").get_attribute("aria-pressed") == "true"
+    taller = grupo.get_by_role("button", name="Zona A: Taller de carpintería")
+    taller.click()
+    assert taller.get_attribute("aria-pressed") == "true"
+    assert pag.get_by_text("medidas reales, tomadas con un escaneo 3D").is_visible()

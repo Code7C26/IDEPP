@@ -6,6 +6,7 @@ import { useState } from 'react'
 import useValidacion from '../hooks/useValidacion.js'
 import { botonPrimario, botonSecundario, campo, mensajeError } from '../utils/estilos.js'
 import { NOMBRES_EPP } from '../utils/formato.js'
+import { RENDERS_ZONA } from '../utils/renders.js'
 import { zonasQueChocan } from '../utils/mapa.js'
 import Campo from './Campo.jsx'
 import MapaFabrica from './MapaFabrica.jsx'
@@ -20,6 +21,7 @@ export default function FormZona({ inicial, zonas, error, guardando, onGuardar, 
   const [f, setF] = useState({
     nombre: inicial.nombre || '', maquina: inicial.maquina || '', epp_requerido: inicial.epp_requerido || [],
     grilla_x: inicial.grilla_x ?? 0, grilla_y: inicial.grilla_y ?? 0, ancho: inicial.ancho ?? 3, alto: inicial.alto ?? 2,
+    render: inicial.render || '',
   })
 
   // La zona tal como quedaría: se usa para el mapa de vista previa y para ver si choca
@@ -45,7 +47,7 @@ export default function FormZona({ inicial, zonas, error, guardando, onGuardar, 
     e.preventDefault()
     if (!puedeEnviar()) return
     onGuardar({
-      nombre: f.nombre.trim(), maquina: f.maquina.trim(), epp_requerido: f.epp_requerido,
+      nombre: f.nombre.trim(), maquina: f.maquina.trim(), epp_requerido: f.epp_requerido, render: f.render || null,
       grilla_x: borrador.grilla_x, grilla_y: borrador.grilla_y, ancho: borrador.ancho, alto: borrador.alto,
     })
   }
@@ -73,6 +75,13 @@ export default function FormZona({ inicial, zonas, error, guardando, onGuardar, 
           ))}
         </div>
       </fieldset>
+
+      <Campo etiqueta="Render 3D de la zona" ayuda="El modelo 3D que se ve en la vista del robot y en la tarjeta de la zona. Opcional.">
+        <select className={campo} value={f.render} onChange={(e) => setF({ ...f, render: e.target.value })}>
+          <option value="">Sin render</option>
+          {Object.entries(RENDERS_ZONA).map(([archivo, nombre]) => <option key={archivo} value={archivo}>{nombre}</option>)}
+        </select>
+      </Campo>
 
       <fieldset>
         <legend className="text-sm font-medium text-zinc-800 dark:text-zinc-200">Lugar en el mapa <span className="font-normal text-zinc-500">(en celdas)</span></legend>

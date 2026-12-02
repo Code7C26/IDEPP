@@ -5,12 +5,14 @@ import Confirmar from '../../components/Confirmar.jsx'
 import FormZona from '../../components/FormZona.jsx'
 import MapaFabrica from '../../components/MapaFabrica.jsx'
 import PanelLateral from '../../components/PanelLateral.jsx'
+import RenderEmbebido from '../../components/RenderEmbebido.jsx'
 import TarjetaZona from '../../components/TarjetaZona.jsx'
 import Titulo from '../../components/Titulo.jsx'
 import { useAvisos } from '../../context/AvisosContext.jsx'
 import usePolling from '../../hooks/usePolling.js'
 import { botonPrimario, mensajeError, tarjeta } from '../../utils/estilos.js'
 import { contarPorZona } from '../../utils/mapa.js'
+import { nombreRender } from '../../utils/renders.js'
 
 export default function Zonas() {
   const avisar = useAvisos()
@@ -18,6 +20,7 @@ export default function Zonas() {
   const activas = usePolling(() => getIncidents({ estado: 'activa', limit: 200 }), 10000)
   const [formulario, setFormulario] = useState(null)   // null = cerrado · {} = nueva · zona = editar
   const [aBorrar, setABorrar] = useState(null)
+  const [conRender, setConRender] = useState(null)    // la zona cuyo render 3D se está mirando
   const [error, setError] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const lista = zonas.datos?.zonas || []
@@ -58,7 +61,7 @@ export default function Zonas() {
       <div className="grid gap-4 md:grid-cols-2">
         {lista.map((z) => (
           <TarjetaZona key={z.id} zona={z} onEditar={abrirFormulario}
-                       onBorrar={(zona) => { setError(''); setABorrar(zona) }} />
+                       onBorrar={(zona) => { setError(''); setABorrar(zona) }} onVerRender={setConRender} />
         ))}
       </div>
 
@@ -70,6 +73,12 @@ export default function Zonas() {
                     onCancelar={() => setFormulario(null)}
                     onGuardar={(datos) => ejecutar(() => (formulario.id ? updateZone(formulario.id, datos) : createZone(datos)), formulario.id ? 'Zona guardada' : 'Zona creada')} />
         )}
+      </PanelLateral>
+
+      <PanelLateral abierto={Boolean(conRender)} ancho="xl" onCerrar={() => setConRender(null)}
+                    titulo={conRender?.nombre || ''}
+                    descripcion={conRender ? nombreRender(conRender.render) : ''}>
+        {conRender && <RenderEmbebido archivo={conRender.render} titulo="Render 3D de la zona" soloEscena />}
       </PanelLateral>
 
       <Confirmar abierto={Boolean(aBorrar)} titulo={`Borrar ${aBorrar?.nombre || ''}`} accion="Sí, borrar" ocupado={ocupado} error={error}
