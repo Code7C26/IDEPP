@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DROID-E3D en el taller de carpintería</title>
+<link rel="stylesheet" href="/robot3d/fuentes.css">
+<style>
+/* Taller de carpintería del obraje, armado con las medidas del escaneo Polycam del 02/12/2026.
+   Archivo nuevo: no reemplaza a fabrica.html (el render original). */
+:root {
+  --bg: #eef0ea; --panel: #ffffff; --fg: #1d211c; --muted: #5d6459; --line: #d5d9cf;
+  --safety: #f2b705; --alert: #d7262b; --ok: #2f8f4e; --scan: #2f63e8;
+  --display: "Archivo Black", "Arial Black", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  box-sizing: border-box;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #161916; --panel: #1f231f; --fg: #eceee8; --muted: #a2a99c; --line: #343a33; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #161916; --panel: #1f231f; --fg: #eceee8; --muted: #a2a99c; --line: #343a33; color-scheme: dark; }
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 20px max(16px, env(safe-area-inset-left, 0px));
+}
+.wrap { max-width: 1200px; margin: 0 auto; display: grid; gap: 16px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(26px, 4.6vw, 42px); line-height: 1.05; margin: 0; text-wrap: balance; }
+h1 span { background: var(--safety); color: #1d211c; padding: 0 .18em; }
+.sub { color: var(--muted); margin: 6px 0 0; max-width: 72ch; }
+.stage { position: relative; aspect-ratio: 16 / 9; max-width: 100%; border: 1px solid var(--line); background: #c9d1d6; overflow: hidden; }
+@media (max-width: 640px) { .stage { aspect-ratio: 4 / 3; } }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.state { position: absolute; top: 12px; left: 12px; font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; color: #fff; background: var(--ok); }
+.state.scan { background: var(--scan); }
+.state.alert { background: var(--alert); }
+.clock { position: absolute; top: 12px; right: 12px; font: 500 12px var(--mono); padding: 4px 8px; background: rgba(20,22,20,.75); color: #eceee8; }
+.hint { position: absolute; bottom: 10px; right: 12px; font: 500 11px var(--mono); padding: 3px 8px; background: rgba(20,22,20,.6); color: #eceee8; pointer-events: none; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; font: 500 13px var(--mono); color: #1d211c; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: 600 14px var(--body); padding: 9px 14px; border: 2px solid var(--fg); background: var(--panel); color: var(--fg); cursor: pointer; }
+button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+button:focus-visible { outline: 3px solid var(--safety); outline-offset: 2px; }
+.below { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
+@media (max-width: 860px) { .below { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); padding: 18px; min-width: 0; }
+.card h2 { font-family: var(--display); font-weight: 400; font-size: 20px; margin: 0 0 10px; }
+.facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0 0 12px; }
+.facts div { border-left: 4px solid var(--safety); padding: 2px 10px; }
+.facts b { display: block; font: 600 20px var(--mono); }
+.facts small { color: var(--muted); }
+.counters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.counters div { border: 1px solid var(--line); padding: 8px; text-align: center; }
+.counters b { display: block; font: 600 22px var(--mono); }
+.counters small { color: var(--muted); }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.mono { font-family: var(--mono); }
+.pill { display: inline-block; font: 600 12px var(--body); padding: 1px 8px; color: #fff; background: var(--alert); }
+.empty { color: var(--muted); padding: 10px 8px; white-space: normal; }
+.note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>DROID-E3D en el taller de <span>carpintería</span></h1>
+    <p class="sub">El taller del obraje con sus medidas reales, tomadas con un escaneo 3D. El robot recorre los pasillos entre bancos y máquinas, revisa casco, chaleco y lentes de cada operario y, si falta algo, frena y deja registrada la falta.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="loading" id="loading">Armando el taller…</div>
+    <div class="state" id="state">Patrullando</div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="hint">arrastrar = girar · rueda = zoom</div>
+  </div>
+
+  <div class="toolbar" role="group" aria-label="Controles de la simulación">
+    <button id="btnAerea" aria-pressed="true">Vista aérea</button>
+    <button id="btnPorton" aria-pressed="false">Desde el portón</button>
+    <button id="btnSeguir" aria-pressed="false">Seguir al robot</button>
+    <button id="btnPausa">Pausar</button>
+    <button id="btnVel">Velocidad x2</button>
+  </div>
+
+  <div class="below">
+    <div class="card">
+      <h2>El taller, medido</h2>
+      <div class="facts">
+        <div><b>14,4 × 12,5 m</b><small>planta interior</small></div>
+        <div><b>3,8 m</b><small>alto del techo</small></div>
+        <div><b>2 portones</b><small>de 2,9 × 3,3 m</small></div>
+        <div><b>27 muebles</b><small>bancos, mesas, armarios y sillas</small></div>
+      </div>
+      <p class="note" style="margin-top:0">La posición y el tamaño de cada banco, mesa y armario salen del escaneo. Las máquinas, herramientas y operarios son una representación.</p>
+      <div class="counters">
+        <div><b id="cRev">0</b><small>revisados</small></div>
+        <div><b id="cOk">0</b><small>con EPP</small></div>
+        <div><b id="cFal">0</b><small>faltas</small></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Registro de incidencias</h2>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Hora</th><th>Operario</th><th>Falta</th><th>Puesto</th></tr></thead>
+          <tbody id="log"><tr><td colspan="4" class="empty">Todavía no hay faltas. La primera aparece cuando el robot llegue a la sierra de mesa.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note">Simulación con operarios de ejemplo. En el sistema real, cada falta llega al panel con la foto y el nombre de quien la cometió.</p>
+    </div>
+  </div>
+</div>
+
+<script src="/robot3d/embebido.js"></script>
+<script src="/robot3d/three.min.js"></script>
+<script src="/robot3d/OrbitControls.js"></script>
+<script>
+(function () {
+  'use strict';
+  const stage = document.getElementById('stage');
+  const stateEl = document.getElementById('state');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- Medidas del escaneo (Polycam, 02/12/2026) ----------
+  // Interior 14,40 × 12,48 m, techo 3,8 m. Coordenadas del plano en metros: x de izquierda a derecha,
+  // z de la pared del fondo (0) a la de los portones (12,48). En la escena el centro de la planta es (0, 0).
+  const W = 14.4, D = 12.48, H = 3.8, T = 0.15;
+  const OX = W / 2, OZ = D / 2;
+  const X = (x) => x - OX, Z = (z) => z - OZ;
+
+  // ---------- Render ----------
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  stage.appendChild(renderer.domElement);
+  const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xc9d3da);
+  scene.fog = new THREE.Fog(0xc9d3da, 30, 75);
+
+  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 150);
+  camera.layers.enable(2);            // capa 2: techo y paredes que se ocultan; capa 1: solo sombra
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.minDistance = 1.5;
+  controls.maxDistance = 32;
+  controls.maxPolarAngle = Math.PI * 0.495;
+
+  // Números al azar repetibles: el taller sale igual cada vez
+  let semilla = 20261202;
+  const rnd = () => { semilla |= 0; semilla = semilla + 0x6D2B79F5 | 0; let t = Math.imul(semilla ^ semilla >>> 15, 1 | semilla); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const entre = (a, b) => a + (b - a) * rnd();
+
+  // ---------- Texturas dibujadas ----------
+  function lienzo(w, h, dibujar, { rep = [1, 1], color = true } = {}) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); dibujar(g, w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = ANISO;
+    if (color) t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+  function ruido(g, w, h, amp) {
+    const d = g.getImageData(0, 0, w, h), a = d.data;
+    for (let i = 0; i < a.length; i += 4) { const n = (rnd() - 0.5) * amp; a[i] += n; a[i + 1] += n; a[i + 2] += n; }
+    g.putImageData(d, 0, 0);
+  }
+  function manchas(g, w, h, n, colores, rMin, rMax, aMax) {
+    for (let i = 0; i < n; i++) {
+      const x = rnd() * w, y = rnd() * h, r = entre(rMin, rMax);
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      const c = colores[Math.floor(rnd() * colores.length)];
+      gr.addColorStop(0, `rgba(${c},${entre(aMax * 0.3, aMax)})`); gr.addColorStop(1, `rgba(${c},0)`);
+      g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+  }
+
+  // Piso de cemento alisado, con juntas cada 4,8 m, manchas y polvillo
+  const texPiso = lienzo(1024, 1024, (g, w, h) => {
+    g.fillStyle = '#9b968c'; g.fillRect(0, 0, w, h);
+    manchas(g, w, h, 160, ['60,56,50', '170,165,152', '120,110,95'], 30, 220, 0.09);
+    manchas(g, w, h, 40, ['40,36,30'], 8, 40, 0.12);
+    ruido(g, w, h, 22);
+    for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '255,250,235' : '50,45,40'},${entre(.05, .18)})`; g.fillRect(rnd() * w, rnd() * h, 1.5, 1.5); }
+    g.strokeStyle = 'rgba(40,38,34,.55)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(0, 1); g.lineTo(w, 1); g.moveTo(1, 0); g.lineTo(1, h); g.stroke();
+    g.strokeStyle = 'rgba(40,38,34,.25)'; g.lineWidth = 1;
+    for (let k = 0; k < 4; k++) { g.beginPath(); let x = rnd() * w, y = rnd() * h; g.moveTo(x, y); for (let s = 0; s < 14; s++) { x += entre(-18, 18); y += entre(-18, 18); g.lineTo(x, y); } g.stroke(); }
+  }, { rep: [W / 4.8, D / 4.8] });
+
+  // Pared revocada y pintada: zócalo gris verdoso hasta 1,2 m, arriba color crema, con chorreaduras
+  const texPared = lienzo(512, 1024, (g, w, h) => {
+    const corte = h * (1 - 1.2 / H);
+    g.fillStyle = '#dcd4c2'; g.fillRect(0, 0, w, corte);
+    g.fillStyle = '#7f8b7c'; g.fillRect(0, corte, w, h - corte);
+    g.fillStyle = '#5f6a5d'; g.fillRect(0, corte - 6, w, 8);
+    manchas(g, w, h, 70, ['120,110,90', '255,255,245'], 20, 120, 0.08);
+    for (let i = 0; i < 26; i++) {
+      const x = rnd() * w, l = entre(60, 400), gr = g.createLinearGradient(0, 0, 0, l);
+      gr.addColorStop(0, 'rgba(90,80,60,.12)'); gr.addColorStop(1, 'rgba(90,80,60,0)');
+      g.fillStyle = gr; g.fillRect(x, 0, entre(2, 6), l);
+    }
+    manchas(g, w, h, 30, ['60,60,55'], 10, 50, 0.14);
+    ruido(g, w, h, 14);
+  });
+
+  // Chapa trapezoidal del techo (vista desde abajo), un nervio cada 20 cm
+  const texChapa = lienzo(64, 64, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, 0);
+    [['#9aa0a2', 0], ['#c7cbcc', .18], ['#d8dbdc', .3], ['#aeb2b4', .45], ['#8d9294', .55], ['#b8bcbe', .75], ['#9aa0a2', 1]].forEach(([c, s]) => gr.addColorStop(s, c));
+    g.fillStyle = gr; g.fillRect(0, 0, w, h); ruido(g, w, h, 8);
+  }, { rep: [W / 0.2, 1] });
+
+  // Vetas de madera
+  function madera(base, veta, w = 512, h = 512) {
+    return lienzo(w, h, (g) => {
+      g.fillStyle = base; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 170; i++) {
+        const y0 = rnd() * h, fase = rnd() * 6, amp = entre(1, 6), fr = entre(.004, .015);
+        g.strokeStyle = `rgba(${veta},${entre(.05, .28)})`; g.lineWidth = entre(.6, 2.6);
+        g.beginPath();
+        for (let x = 0; x <= w; x += 8) { const y = y0 + Math.sin(x * fr + fase) * amp; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+        g.stroke();
+      }
+      for (let k = 0; k < 3; k++) {
+        const x = rnd() * w, y = rnd() * h;
+        g.fillStyle = `rgba(${veta},.5)`; g.beginPath(); g.ellipse(x, y, entre(4, 9), entre(2, 4), 0, 0, Math.PI * 2); g.fill();
+      }
+      ruido(g, w, h, 10);
+    });
+  }
+  const texPino = madera('#c99a5e', '110,70,30');
+  const texPinoGastado = madera('#b48a58', '80,55,30');
+  const texParaiso = madera('#8a5a36', '50,28,14');
+  const texMdf = lienzo(256, 256, (g, w, h) => { g.fillStyle = '#b39270'; g.fillRect(0, 0, w, h); ruido(g, w, h, 16); });
+  const texFenolico = lienzo(256, 256, (g, w, h) => { g.fillStyle = '#d9b98a'; g.fillRect(0, 0, w, h); manchas(g, w, h, 30, ['160,120,70'], 10, 60, .2); ruido(g, w, h, 10); });
+
+  // Aserrín: manchón claro con bordes que se desvanecen
+  const texAserrin = lienzo(256, 256, (g, w, h) => {
+    for (let i = 0; i < 5000; i++) {
+      const a = rnd() * Math.PI * 2, r = Math.pow(rnd(), 0.7) * w * 0.48;
+      const x = w / 2 + Math.cos(a) * r, y = h / 2 + Math.sin(a) * r * entre(.6, 1);
+      g.fillStyle = `rgba(${rnd() < .5 ? '222,190,130' : '196,160,104'},${(1 - r / (w * .5)) * entre(.3, .9)})`;
+      g.fillRect(x, y, entre(1, 3), entre(1, 3));
+    }
+  });
+  // Sombra de contacto (oclusión) bajo cada mueble
+  const texContacto = lienzo(128, 128, (g, w, h) => {
+    g.shadowColor = 'rgba(0,0,0,1)'; g.shadowBlur = 22; g.shadowOffsetX = 1000;
+    g.fillStyle = '#000'; g.fillRect(-1000 + 26, 26, w - 52, h - 52);
+  });
+  // Tierra y ripio de afuera
+  const texTierra = lienzo(512, 512, (g, w, h) => {
+    g.fillStyle = '#9a8c75'; g.fillRect(0, 0, w, h);
+    manchas(g, w, h, 90, ['120,108,86', '170,160,140', '110,120,80'], 20, 90, .2);
+    for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '230,222,205' : '70,62,50'},${entre(.15, .5)})`; g.fillRect(rnd() * w, rnd() * h, entre(1, 3), entre(1, 3)); }
+  }, { rep: [16, 16] });
+  // Cinta amarilla de seguridad gastada (marcas en el piso)
+  const texPintura = lienzo(256, 32, (g, w, h) => {
+    g.fillStyle = '#e9b10c'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { g.clearRect(rnd() * w, rnd() * h, entre(1, 4), entre(1, 3)); }
+    g.globalCompositeOperation = 'destination-out';
+    manchas(g, w, h, 12, ['0,0,0'], 4, 16, .6);
+  });
+  // Cartel de EPP obligatorio
+  const texCartel = lienzo(512, 320, (g, w, h) => {
+    g.fillStyle = '#f6f6f2'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1f5fb8'; g.fillRect(0, 0, w, 70);
+    g.fillStyle = '#fff'; g.font = 'bold 40px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('USO OBLIGATORIO', w / 2, 50);
+    ['CASCO', 'CHALECO', 'LENTES'].forEach((t, i) => {
+      const cx = 90 + i * 166;
+      g.fillStyle = '#1f5fb8'; g.beginPath(); g.arc(cx, 160, 58, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fff';
+      if (i === 0) { g.beginPath(); g.arc(cx, 172, 34, Math.PI, 0); g.fill(); g.fillRect(cx - 44, 168, 88, 9); }
+      if (i === 1) { g.fillRect(cx - 26, 128, 52, 66); g.fillStyle = '#1f5fb8'; g.fillRect(cx - 6, 128, 12, 30); g.fillStyle = '#fff'; }
+      if (i === 2) { g.lineWidth = 7; g.strokeStyle = '#fff'; g.strokeRect(cx - 40, 148, 34, 24); g.strokeRect(cx + 6, 148, 34, 24); g.beginPath(); g.moveTo(cx - 6, 156); g.lineTo(cx + 6, 156); g.stroke(); }
+      g.fillStyle = '#1d211c'; g.font = 'bold 26px Arial, sans-serif'; g.fillText(t, cx, 262);
+    });
+    g.fillStyle = '#555'; g.font = '18px Arial, sans-serif'; g.fillText('Taller de carpintería', w / 2, 300);
+  });
+  // Tablero perforado para colgar herramientas
+  const texPerforado = lienzo(256, 256, (g, w, h) => {
+    g.fillStyle = '#a7865f'; g.fillRect(0, 0, w, h); ruido(g, w, h, 10);
+    g.fillStyle = 'rgba(40,28,16,.8)';
+    for (let y = 8; y < h; y += 16) for (let x = 8; x < w; x += 16) { g.beginPath(); g.arc(x, y, 2.4, 0, Math.PI * 2); g.fill(); }
+  });
+  // Huella de la oruga del robot
+  const texOruga = lienzo(64, 128, (g, w, h) => {
+    g.fillStyle = '#26282a'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#3c3f42'; for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 8);
+  }, { rep: [1, 4] });
+  const texRotulo = lienzo(256, 64, (g, w, h) => {
+    g.fillStyle = '#f2b705'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1d211c'; g.font = 'bold 34px "Archivo Black", Arial Black, sans-serif'; g.textAlign = 'center'; g.fillText('IDEPP', w / 2, 44);
+  });
+
+  // ---------- Materiales ----------
+  const std = (o) => new THREE.MeshStandardMaterial(o);
+  const M = {
+    piso: std({ map: texPiso, bumpMap: texPiso, bumpScale: 0.012, roughness: 0.82 }),
+    pared: std({ map: texPared, roughness: 0.92 }),
+    chapa: std({ map: texChapa, bumpMap: texChapa, bumpScale: 0.03, roughness: 0.45, metalness: 0.55, side: THREE.DoubleSide }),
+    traslucida: std({ color: 0xf4f1e6, emissive: 0xfff6e2, emissiveIntensity: 0.85, roughness: 0.6, side: THREE.DoubleSide }),
+    perfil: std({ color: 0x4f5559, roughness: 0.6, metalness: 0.5 }),
+    pino: std({ map: texPino, roughness: 0.72 }),
+    pinoG: std({ map: texPinoGastado, roughness: 0.8 }),
+    paraiso: std({ map: texParaiso, roughness: 0.68 }),
+    mdf: std({ map: texMdf, roughness: 0.85 }),
+    fenolico: std({ map: texFenolico, roughness: 0.6 }),
+    hierro: std({ color: 0x3a3f42, roughness: 0.55, metalness: 0.6 }),
+    fundicion: std({ color: 0x9da3a6, roughness: 0.32, metalness: 0.85 }),
+    acero: std({ color: 0xc4c8ca, roughness: 0.28, metalness: 0.9 }),
+    verdeMaq: std({ color: 0x3d5a4a, roughness: 0.5, metalness: 0.25 }),
+    grisMaq: std({ color: 0x6b7a72, roughness: 0.5, metalness: 0.25 }),
+    azulMaq: std({ color: 0x2c4f7c, roughness: 0.45, metalness: 0.3 }),
+    rojo: std({ color: 0xb3261e, roughness: 0.45, metalness: 0.2 }),
+    amarillo: std({ color: 0xe8b10a, roughness: 0.5 }),
+    negro: std({ color: 0x18191a, roughness: 0.5 }),
+    goma: std({ color: 0x232527, roughness: 0.9 }),
+    locker: std({ color: 0x7b8a94, roughness: 0.5, metalness: 0.45 }),
+    estante: std({ color: 0x8e9599, roughness: 0.5, metalness: 0.5 }),
+    carton: std({ color: 0xb08d5e, roughness: 0.9 }),
+    papel: std({ color: 0xece9df, roughness: 0.95 }),
+    perforado: std({ map: texPerforado, roughness: 0.85 }),
+    vidrio: std({ color: 0xbfd6e0, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.28 }),
+    portón: std({ color: 0x4e5d55, roughness: 0.55, metalness: 0.45 }),
+    tierra: std({ map: texTierra, roughness: 1 }),
+    vereda: std({ color: 0xa9a49a, roughness: 0.9 }),
+    cartel: std({ map: texCartel, roughness: 0.6 }),
+    tubo: new THREE.MeshBasicMaterial({ color: 0xfffaf0 }),
+    aserrin: new THREE.MeshBasicMaterial({ map: texAserrin, transparent: true, depthWrite: false, color: 0xd8d0c0 }),
+    contacto: new THREE.MeshBasicMaterial({ map: texContacto, transparent: true, depthWrite: false, opacity: 0.55, color: 0x000000 }),
+    pintura: std({ map: texPintura, transparent: true, depthWrite: false, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 }),
+    piel: [0x8f5634, 0x6e3e26, 0x4a2a18, 0x9c6240].map(c => std({ color: c, roughness: 0.7 })),
+    jean: std({ color: 0x34445e, roughness: 0.85 }),
+    trabajo: std({ color: 0x5d6567, roughness: 0.85 }),
+    chaleco: std({ color: 0xc7e02a, roughness: 0.55, emissive: 0x2a3000, emissiveIntensity: 0.25 }),
+    reflectivo: std({ color: 0xdedede, roughness: 0.25, metalness: 0.6 }),
+    casco: std({ color: 0xf1f1ea, roughness: 0.35 }),
+    cascoA: std({ color: 0xe8b10a, roughness: 0.35 }),
+    lentes: std({ color: 0x223040, roughness: 0.05, metalness: 0.6 }),
+    pelo: std({ color: 0x2a211b, roughness: 0.9 }),
+    botin: std({ color: 0x3b2c20, roughness: 0.8 }),
+    roboAmarillo: std({ color: 0xf2b705, roughness: 0.45 }),
+    roboGris: std({ color: 0x55595c, roughness: 0.5, metalness: 0.4 }),
+    oruga: std({ map: texOruga, roughness: 0.9 }),
+    rotulo: std({ map: texRotulo, roughness: 0.5 }),
+    lente: std({ color: 0x07070c, roughness: 0.05, metalness: 0.95 }),
+    baliza: std({ color: 0x8a1010, emissive: 0x000000, roughness: 0.3 })
+  };
+
+  // ---------- Ayudas ----------
+  const g1 = new THREE.BoxGeometry(1, 1, 1);
+  const gCil = new THREE.CylinderGeometry(1, 1, 1, 20);
+  const gPlano = new THREE.PlaneGeometry(1, 1);
+  function caja(w, h, d, mat, x, y, z, padre, sombra = true) {
+    const m = new THREE.Mesh(g1, mat); m.scale.set(w, h, d); m.position.set(x, y, z);
+    m.castShadow = sombra; m.receiveShadow = true; (padre || scene).add(m); return m;
+  }
+  function cil(r, h, mat, x, y, z, padre, sombra = true) {
+    const m = new THREE.Mesh(gCil, mat); m.scale.set(r, h, r); m.position.set(x, y, z);
+    m.castShadow = sombra; m.receiveShadow = true; (padre || scene).add(m); return m;
+  }
+  function calco(mat, w, d, x, z, y = 0.004, rot = 0, padre) {
+    const m = new THREE.Mesh(gPlano, mat); m.scale.set(w, d, 1); m.rotation.set(-Math.PI / 2, 0, rot);
+    m.position.set(x, y, z); m.renderOrder = 1; (padre || scene).add(m); return m;
+  }
+  // Caja de un rectángulo del plano: x0..x1, z0..z1 en metros del plano
+  const R = (x0, x1, z0, z1) => ({ cx: X((x0 + x1) / 2), cz: Z((z0 + z1) / 2), w: x1 - x0, d: z1 - z0 });
+  // Mostrar u ocultar a la cámara sin que deje de dar sombra (capa 1 = solo sombra, capa 2 = se ve)
+  function verEnCamara(obj, ver) { obj.traverse(o => { if (o.isMesh) { o.layers.set(1); if (ver) o.layers.enable(2); } }); }
+
+  // ---------- Luces ----------
+  const hemi = new THREE.HemisphereLight(0xe4ecf2, 0x6d6658, 0.55); scene.add(hemi);
+  const cenital = new THREE.DirectionalLight(0xfff8ec, 0.32); cenital.position.set(0, 10, 0); scene.add(cenital);
+  const sol = new THREE.DirectionalLight(0xffeccd, 2.6);
+  sol.position.set(-9, 11, 15); sol.target.position.set(-2, 0, 1);
+  sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+  Object.assign(sol.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 50 });
+  sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.02;
+  sol.shadow.camera.layers.enable(1); sol.shadow.camera.layers.enable(2);
+  scene.add(sol, sol.target);
+  // Tubos fluorescentes: 6 artefactos, 4 luces reales
+  [[3.6, 3.1], [7.2, 3.1], [10.8, 3.1], [3.6, 8.6], [7.2, 8.6], [10.8, 8.6]].forEach(([x, z], i) => {
+    if (i % 3 !== 1 || true) {
+      if ([0, 2, 3, 5].includes(i)) { const p = new THREE.PointLight(0xfff3dc, 0.55, 11, 1.6); p.position.set(X(x), 3.0, Z(z)); scene.add(p); }
+    }
+  });
+
+  // ---------- Piso, exterior y vereda ----------
+  const piso = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M.piso);
+  piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; scene.add(piso);
+  const afuera = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), M.tierra);
+  afuera.rotation.x = -Math.PI / 2; afuera.position.y = -0.03; afuera.receiveShadow = true; scene.add(afuera);
+  const vereda = new THREE.Mesh(new THREE.PlaneGeometry(7, 3.2), M.vereda);
+  vereda.rotation.x = -Math.PI / 2; vereda.position.set(X(2.92), -0.01, Z(D) + 1.75); vereda.receiveShadow = true; scene.add(vereda);
+
+  // ---------- Paredes (se bajan cuando la cámara mira desde afuera de ese lado) ----------
+  const paredes = { fondo: [], frente: [], izq: [], der: [] };
+  function matPared(largo, y0, y1) {
+    const t = texPared.clone(); t.needsUpdate = true;
+    t.repeat.set(largo / 2, (y1 - y0) / H); t.offset.set(0, y0 / H);
+    return std({ map: t, roughness: 0.92 });
+  }
+  // a lo largo de x (fondo/frente) o de z (izq/der); a0..a1 en metros del plano; y0..y1 alto
+  function tramo(lado, a0, a1, y0, y1) {
+    const largo = a1 - a0, alto = y1 - y0;
+    const g = new THREE.Group(); scene.add(g);
+    const enX = lado === 'fondo' || lado === 'frente';
+    const pos = (h) => enX ? [X((a0 + a1) / 2), y0 + h / 2, lado === 'fondo' ? Z(0) - T / 2 : Z(D) + T / 2]
+      : [lado === 'izq' ? X(0) - T / 2 : X(W) + T / 2, y0 + h / 2, Z((a0 + a1) / 2)];
+    const tam = (h) => enX ? [largo, h, T] : [T, h, largo];
+    const completa = new THREE.Mesh(g1, matPared(largo, y0, y1));
+    completa.scale.set(...tam(alto)); completa.position.set(...pos(alto)); completa.castShadow = completa.receiveShadow = true;
+    g.add(completa);
+    let baja = null;
+    if (y0 < 0.9) {
+      const hb = Math.min(y1, 0.9) - y0;
+      baja = new THREE.Mesh(g1, matPared(largo, y0, y0 + hb));
+      baja.scale.set(...tam(hb)); baja.position.set(...pos(hb)); baja.receiveShadow = true; baja.visible = false;
+      g.add(baja);
+      const remate = new THREE.Mesh(g1, M.perfil);   // borde del corte, para que se lea como pared
+      remate.scale.set(...(enX ? [largo, 0.02, T + 0.01] : [T + 0.01, 0.02, largo]));
+      remate.position.set(...pos(hb)); remate.position.y = y0 + hb + 0.01; remate.visible = false; g.add(remate);
+      baja.userData.remate = remate;
+    }
+    paredes[lado].push({ completa, baja });
+  }
+  tramo('fondo', -T, W + T, 0, H);
+  tramo('izq', 0, D, 0, H);
+  tramo('der', 0, D, 0, H);
+  // Frente: dos portones de 2,9 × 3,3 m (con una columna entre medio) y una ventana de 1,57 × 0,9 m
+  tramo('frente', -T, 0.03, 0, H);
+  tramo('frente', 2.84, 3.04, 0, H);
+  tramo('frente', 0.03, 5.83, 3.3, H);
+  tramo('frente', 5.83, 9.978, 0, H);
+  tramo('frente', 9.978, 11.55, 0, 1.15);
+  tramo('frente', 9.978, 11.55, 2.05, H);
+  tramo('frente', 11.55, W + T, 0, H);
+  // Ventana
+  const vidrio = new THREE.Mesh(gPlano, M.vidrio); vidrio.scale.set(1.57, 0.9, 1); vidrio.position.set(X(10.764), 1.6, Z(D) + 0.05); scene.add(vidrio);
+  [[1.57, 0.05, 1.15], [1.57, 0.05, 2.05], [1.57, 0.03, 1.6]].forEach(([w, h, y]) => caja(w, h, 0.06, M.perfil, X(10.764), y, Z(D) + 0.05));
+  [9.99, 10.764, 11.54].forEach(x => caja(0.04, 0.9, 0.06, M.perfil, X(x), 1.6, Z(D) + 0.05));
+  // Hojas de los portones abiertas hacia afuera
+  const texHoja = texChapa.clone(); texHoja.needsUpdate = true; texHoja.repeat.set(7, 1);
+  const matHoja = std({ map: texHoja, color: 0x6f8a7d, roughness: 0.5, metalness: 0.5 });
+  [[0.03, 1], [2.84, -1], [3.04, 1], [5.83, -1]].forEach(([x, s]) => {
+    const p = new THREE.Group(); p.position.set(X(x), 0, Z(D) + T);
+    const hoja = caja(1.4, 3.25, 0.05, matHoja, s * 0.7, 1.64, 0, p);
+    caja(1.4, 0.06, 0.07, M.perfil, s * 0.7, 3.25, 0, p); caja(1.4, 0.06, 0.07, M.perfil, s * 0.7, 0.05, 0, p);
+    p.rotation.y = -s * Math.PI * 0.56;
+    scene.add(p); hoja.castShadow = true;
+  });
+
+  // ---------- Techo: chapa, chapas traslúcidas, cabriadas y correas ----------
+  const techo = new THREE.Group(); scene.add(techo);
+  const chapa = new THREE.Mesh(new THREE.PlaneGeometry(W + 2 * T, D + 2 * T), M.chapa);
+  chapa.rotation.x = Math.PI / 2; chapa.position.y = H; chapa.castShadow = true; techo.add(chapa);
+  [[2.2, 3], [6.4, 3], [10.6, 3], [2.2, 9.4], [6.4, 9.4], [10.6, 9.4]].forEach(([x, z]) => {
+    const p = new THREE.Mesh(gPlano, M.traslucida); p.scale.set(1.0, 2.6, 1); p.rotation.x = Math.PI / 2; p.position.set(X(x + 0.5), H - 0.005, Z(z)); techo.add(p);
+  });
+  [3.6, 7.2, 10.8].forEach(x => {               // cabriadas reticuladas a lo ancho de la nave
+    const cx = X(x);
+    caja(0.07, 0.07, D, M.perfil, cx, 3.3, 0, techo); caja(0.07, 0.07, D, M.perfil, cx, 3.72, 0, techo);
+    const n = 12, paso = D / n;
+    for (let i = 0; i <= n; i++) {
+      const z = Z(i * paso);
+      caja(0.04, 0.42, 0.04, M.perfil, cx, 3.51, z, techo, false);
+      if (i < n) { const d = caja(0.03, Math.hypot(paso, 0.42), 0.03, M.perfil, cx, 3.51, z + paso / 2, techo, false); d.rotation.x = (i % 2 ? 1 : -1) * Math.atan2(paso, 0.42); }
+    }
+  });
+  for (let z = 0.6; z < D; z += 1.25) caja(W, 0.1, 0.05, M.perfil, 0, H - 0.06, Z(z), techo, false);
+  // Artefactos de tubos colgados
+  [[3.6, 3.1], [7.2, 3.1], [10.8, 3.1], [3.6, 8.6], [7.2, 8.6], [10.8, 8.6]].forEach(([x, z]) => {
+    const cx = X(x) + 0.8, cz = Z(z);
+    caja(0.16, 0.06, 1.25, M.locker, cx, 3.05, cz, techo, false);
+    [-0.04, 0.04].forEach(dx => { const t = cil(0.014, 1.18, M.tubo, cx + dx, 3.015, cz, techo, false); t.rotation.x = Math.PI / 2; });
+    [-0.5, 0.5].forEach(dz => caja(0.008, 0.66, 0.008, M.negro, cx, 3.41, cz + dz, techo, false));
+  });
+
+  // ---------- Muebles del escaneo ----------
+  // Cada uno: tipo, x0, x1, z0, z1 (metros del plano) y alto. Los tamaños son los que midió Polycam.
+  const MUEBLES = [
+    ['armario', 13.77, 14.4, 9.445, 11.486, 2.1, -1],
+    ['estante', 0, 0.669, 7.145, 8.239, 2.0, 1],
+    ['banco', 5.817, 6.6, 0.088, 0.73, 0.9, 0],
+    ['estante', 0, 0.64, 8.549, 9.299, 1.7, 1],
+    ['mesa', 7.676, 8.615, 2.046, 4.243, 0.95],
+    ['banco', 13.087, 14.4, 0.4, 1.006, 0.95, 0],
+    ['mesa', 7.937, 8.687, 5.256, 7.317, 0.9],
+    ['mesa', 7.813, 8.648, 7.34, 8.962, 0.95],
+    ['mesa', 11.756, 12.538, 7.696, 9.142, 0.9],
+    ['regruesadora', 2.253, 3.702, 4.28, 5.08, 0.8],
+    ['sierra', 5.001, 6.662, 2.621, 3.459, 0.9],
+    ['banco', 8.908, 11.081, 0.119, 0.951, 0.95, 0],
+    ['mesa', 10.087, 10.859, 2.175, 4.087, 0.9],
+    ['mesa', 1.985, 3.944, 2.717, 3.468, 0.8],
+    ['banco', 6.617, 8.875, 0, 1.006, 0.95, 0],
+    ['cajonera', 13.954, 14.4, 8.778, 9.424, 1.1, -1],
+    ['mesa', 11.942, 12.676, 1.982, 5.296, 0.9],
+    ['armarioAlto', 0, 0.554, 3.088, 5.614, 2.1, 1],
+    ['mesa', 12.16, 13.058, 10.461, 11.79, 0.8],
+    ['mesaPlanos', 7.856, 10.644, 10.327, 11.507, 0.8],
+    ['mesa', 11.983, 12.711, 5.435, 7.086, 0.9],
+    ['banco', 0, 0.53, 0.92, 2.997, 0.8, 1],
+    ['banco', 0.928, 2.225, 0, 0.511, 0.95, 0],
+    ['banco', 11.017, 13.198, 0.141, 0.895, 0.95, 0],
+    ['cepilladora', 4.746, 6.219, 4.275, 5.199, 0.8],
+    ['banco', 2.726, 4.838, 0, 0.776, 0.95, 0]
+  ];
+  const SILLAS = [[7.94, 10.92, Math.PI / 2], [11.86, 11.1, Math.PI / 2], [0.48, 1.96, -Math.PI / 2], [3.45, 1.34, Math.PI * 0.8]];
+
+  function sombraContacto(r, extra = 0.45, op = 0.55) {
+    const m = calco(M.contacto, r.w + extra, r.d + extra, r.cx, r.cz, 0.003); m.material = M.contacto; m.renderOrder = 0;
+    if (op !== 0.55) { m.material = M.contacto.clone(); m.material.opacity = op; }
+  }
+  function aserrin(x, z, s) { const m = calco(M.aserrin, s, s * entre(.6, 1), X(x), Z(z), 0.005, rnd() * 6); }
+
+  // Objetos chicos sobre las mesas
+  function tabla(p, x, z, largo, ancho, esp, y, mat, rot = 0) { const t = caja(largo, esp, ancho, mat, x, y + esp / 2, z, p); t.rotation.y = rot; return t; }
+  function serrucho(p, x, y, z, rot) {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot; p.add(g);
+    const hoja = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0.5, 0.03), new THREE.Vector2(0.5, 0.09), new THREE.Vector2(0, 0.12)]), { depth: 0.002, bevelEnabled: false }), M.acero);
+    hoja.rotation.x = -Math.PI / 2; g.add(hoja);
+    caja(0.12, 0.025, 0.1, M.rojo, -0.05, 0.012, -0.06, g);
+  }
+  function martillo(p, x, y, z, rot) {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot; p.add(g);
+    const m = cil(0.012, 0.3, M.pino, 0, 0.012, 0, g); m.rotation.z = Math.PI / 2;
+    caja(0.03, 0.03, 0.1, M.hierro, 0.16, 0.016, 0, g);
+  }
+  function sargento(p, x, y, z, rot) {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot; p.add(g);
+    caja(0.5, 0.012, 0.03, M.acero, 0, 0.006, 0, g);
+    caja(0.03, 0.02, 0.12, M.azulMaq, -0.22, 0.01, 0.045, g); caja(0.03, 0.02, 0.12, M.azulMaq, 0.1, 0.01, 0.045, g);
+    const h = cil(0.016, 0.09, M.rojo, 0.1, 0.016, 0.14, g); h.rotation.x = Math.PI / 2;
+  }
+  function taladro(p, x, y, z, rot) {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot; p.add(g);
+    caja(0.07, 0.06, 0.09, M.negro, 0, 0.03, 0, g); caja(0.05, 0.14, 0.05, M.amarillo, 0, 0.12, 0.02, g);
+    caja(0.06, 0.07, 0.19, M.amarillo, 0, 0.22, 0.05, g); const b = cil(0.006, 0.08, M.acero, 0, 0.22, 0.18, g); b.rotation.x = Math.PI / 2;
+  }
+  function escuadra(p, x, y, z, rot) {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot; p.add(g);
+    caja(0.3, 0.004, 0.03, M.acero, 0, 0.002, 0, g); caja(0.03, 0.02, 0.2, M.paraiso, -0.15, 0.01, 0.085, g);
+  }
+  function lata(p, x, y, z, color) { const m = std({ color, roughness: 0.4, metalness: 0.5 }); cil(0.08, 0.2, m, x, y + 0.1, z, p); cil(0.08, 0.005, M.acero, x, y + 0.2, z, p, false); }
+  function cajaTornillos(p, x, y, z, rot) { const c = caja(0.22, 0.08, 0.14, M.rojo, x, y + 0.04, z, p); c.rotation.y = rot; }
+
+  function banco(r, h, frente, tipo) {
+    // banco de carpintero: patas de madera, tapa gruesa, estante abajo y, contra la pared, prensa y tablero perforado
+    const p = new THREE.Group(); p.position.set(r.cx, 0, r.cz); scene.add(p);
+    const tapa = tipo === 'mesa' ? (rnd() < 0.5 ? M.fenolico : M.mdf) : M.pinoG;
+    const e = tipo === 'mesa' ? 0.035 : 0.06;
+    caja(r.w, e, r.d, tapa, 0, h - e / 2, 0, p);
+    const pata = 0.07, ix = r.w / 2 - 0.07, iz = r.d / 2 - 0.07;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => caja(pata, h - e, pata, tipo === 'mesa' ? M.hierro : M.pino, sx * ix, (h - e) / 2, sz * iz, p));
+    caja(r.w - 0.1, 0.025, r.d - 0.1, M.mdf, 0, 0.22, 0, p);
+    [-1, 1].forEach(sz => caja(r.w - 0.14, 0.06, 0.03, M.pino, 0, 0.3, sz * iz, p, false));
+    // cosas guardadas abajo
+    for (let i = 0; i < 3; i++) if (rnd() < 0.7) tabla(p, entre(-r.w / 4, r.w / 4), entre(-r.d / 5, r.d / 5), Math.min(r.w, r.d) * entre(.5, .9), entre(.1, .25), 0.025, 0.235 + i * 0.026, rnd() < .5 ? M.pino : M.paraiso, r.w > r.d ? 0 : Math.PI / 2);
+    // arriba: herramientas y piezas en proceso
+    const y = h, largoAlong = r.w > r.d, L = Math.max(r.w, r.d), A = Math.min(r.w, r.d);
+    const pos = (u, v) => largoAlong ? [u * L / 2, v * A / 2] : [v * A / 2, u * L / 2];
+    const rotL = largoAlong ? 0 : Math.PI / 2;
+    const cosas = [serrucho, martillo, sargento, taladro, escuadra, cajaTornillos];
+    const n = 2 + Math.floor(rnd() * 3);
+    for (let i = 0; i < n; i++) { const [a, b] = pos(entre(-.75, .75), entre(-.5, .5)); cosas[Math.floor(rnd() * cosas.length)](p, a, y, b, rotL + entre(-.4, .4)); }
+    if (rnd() < 0.8) { const [a, b] = pos(entre(-.3, .3), entre(-.3, .3)); tabla(p, a, b, L * entre(.4, .7), A * entre(.25, .5), 0.03, y, rnd() < .5 ? M.pino : M.paraiso, rotL + entre(-.1, .1)); }
+    if (tipo === 'banco' && frente !== undefined) {
+      // prensa de banco en una punta, del lado de adentro
+      const s = frente === 0 ? 1 : 1, lado = frente === 0 ? [r.w / 2 - 0.2, r.d / 2 + 0.04] : [r.w / 2 + 0.04, r.d / 2 - 0.2];
+      const pr = new THREE.Group(); pr.position.set(lado[0], h - 0.09, lado[1]); p.add(pr);
+      caja(frente === 0 ? 0.28 : 0.05, 0.16, frente === 0 ? 0.05 : 0.28, M.paraiso, 0, 0, 0, pr);
+      const t = cil(0.012, 0.28, M.acero, 0, -0.02, 0, pr); if (frente === 0) t.rotation.x = Math.PI / 2; else t.rotation.z = Math.PI / 2;
+    }
+    sombraContacto(r);
+    return p;
+  }
+
+  // Tablero perforado con herramientas, sobre la pared del fondo o la izquierda
+  function tableroPared(x0, x1, ladoIzq) {
+    const largo = x1 - x0, cx = (x0 + x1) / 2;
+    const p = new THREE.Group(); scene.add(p);
+    if (ladoIzq) { p.position.set(X(0) + 0.02, 0, Z(cx)); p.rotation.y = Math.PI / 2; } else p.position.set(X(cx), 0, Z(0) + 0.02);
+    caja(largo, 0.75, 0.015, M.perforado, 0, 1.75, 0, p, false);
+    for (let i = 0; i < Math.floor(largo / 0.16); i++) {
+      const x = -largo / 2 + 0.1 + i * 0.16, k = Math.floor(rnd() * 4), y = entre(1.5, 1.95);
+      if (k === 0) caja(0.02, entre(.18, .3), 0.02, M.pino, x, y, 0.03, p, false);                   // formones
+      if (k === 1) { caja(0.035, 0.22, 0.012, M.acero, x, y, 0.03, p, false); }                        // llaves
+      if (k === 2) { caja(0.1, 0.012, 0.03, M.rojo, x, y + 0.12, 0.03, p, false); caja(0.012, 0.28, 0.012, M.acero, x, y, 0.03, p, false); }  // destornilladores
+      if (k === 3) { const m = caja(0.25, 0.08, 0.008, M.acero, x + 0.05, y, 0.03, p, false); m.rotation.z = 0.2; }   // serrucho
+    }
+  }
+
+  function sierraDeMesa(r, h) {
+    // sierra circular de mesa: gabinete, mesa de fundición, disco, protector, guía y llave de corte
+    const p = new THREE.Group(); p.position.set(r.cx, 0, r.cz); scene.add(p);
+    caja(0.72, h - 0.06, 0.62, M.grisMaq, 0, (h - 0.06) / 2, 0, p);
+    caja(0.78, 0.05, 0.66, M.negro, 0, 0.03, 0, p);
+    caja(0.9, 0.04, r.d, M.fundicion, 0, h - 0.02, 0, p);
+    caja((r.w - 0.9) / 2, 0.03, r.d - 0.04, M.fenolico, -(0.9 + (r.w - 0.9) / 2) / 2, h - 0.015, 0, p);
+    caja((r.w - 0.9) / 2, 0.03, r.d - 0.04, M.fenolico, (0.9 + (r.w - 0.9) / 2) / 2, h - 0.015, 0, p);
+    [-1, 1].forEach(s => caja(0.04, h - 0.05, 0.04, M.hierro, s * (r.w / 2 - 0.04), (h - 0.05) / 2, 0, p));
+    const disco = cil(0.15, 0.004, M.acero, 0.05, h, 0, p); disco.rotation.x = Math.PI / 2; disco.rotation.z = Math.PI / 2;
+    caja(0.012, 0.12, 0.36, std({ color: 0xd84a1b, roughness: 0.4, transparent: true, opacity: 0.85 }), 0.05, h + 0.11, 0, p);
+    caja(r.w, 0.05, 0.05, M.acero, 0, h - 0.03, r.d / 2 + 0.02, p);
+    caja(0.07, 0.08, r.d - 0.05, M.azulMaq, 0.38, h + 0.04, 0, p);
+    caja(0.12, 0.1, 0.06, M.amarillo, -0.22, h - 0.12, r.d / 2 + 0.04, p); caja(0.04, 0.04, 0.02, M.rojo, -0.22, h - 0.12, r.d / 2 + 0.08, p);
+    tabla(p, -0.35, -0.05, 1.1, 0.2, 0.025, h, M.pino, 0.05);
+    // manguera de aspiración que sale por atrás
+    const curva = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.25, -0.3), new THREE.Vector3(0, 0.2, -0.7), new THREE.Vector3(-0.4, 0.08, -1.3), new THREE.Vector3(-1.1, 0.06, -1.9)]);
+    const mang = new THREE.Mesh(new THREE.TubeGeometry(curva, 24, 0.05, 10), std({ color: 0xa8a8a4, roughness: 0.7, transparent: true, opacity: 0.92 })); mang.castShadow = true; p.add(mang);
+    sombraContacto(r, 0.5, 0.6);
+    aserrin(5.9, 3.95, 1.6); aserrin(5.2, 2.4, 1.0); aserrin(6.5, 3.7, 0.9);
+    return p;
+  }
+  function cepilladora(r, h) {
+    // garlopa: dos mesas largas de fundición, eje portacuchillas al medio, guía atrás y base cerrada
+    const p = new THREE.Group(); p.position.set(r.cx, 0, r.cz); scene.add(p);
+    caja(r.w * 0.55, h - 0.12, r.d * 0.6, M.verdeMaq, 0, (h - 0.12) / 2, 0, p);
+    caja(r.w * 0.6, 0.06, r.d * 0.66, M.negro, 0, 0.03, 0, p);
+    [-1, 1].forEach(s => caja(r.w / 2 - 0.03, 0.08, r.d * 0.55, M.fundicion, s * (r.w / 4 + 0.015), h - 0.04 - (s < 0 ? 0.004 : 0), 0.04, p));
+    const eje = cil(0.045, r.d * 0.5, M.acero, 0, h - 0.06, 0.04, p); eje.rotation.x = Math.PI / 2;
+    caja(r.w * 0.8, 0.13, 0.025, M.fundicion, 0, h + 0.06, -r.d * 0.22, p);
+    caja(0.22, 0.02, 0.18, M.rojo, 0, h + 0.012, 0.12, p);
+    caja(0.12, 0.1, 0.06, M.amarillo, r.w * 0.2, h - 0.25, r.d * 0.31, p);
+    sombraContacto(r, 0.5, 0.6);
+    aserrin(5.4, 5.55, 1.3); aserrin(4.8, 4.0, 0.8);
+    return p;
+  }
+  function regruesadora(r, h) {
+    // cepillo de espesor sobre su base, con mesas de entrada y salida
+    const p = new THREE.Group(); p.position.set(r.cx, 0, r.cz); scene.add(p);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => caja(0.05, h * 0.62, 0.05, M.hierro, sx * 0.3, h * 0.31, sz * (r.d / 2 - 0.1), p));
+    caja(0.66, 0.04, r.d - 0.1, M.hierro, 0, h * 0.62, 0, p);
+    caja(0.6, 0.42, 0.56, M.azulMaq, 0, h * 0.62 + 0.23, 0, p);
+    caja(0.64, 0.08, 0.6, M.grisMaq, 0, h * 0.62 + 0.48, 0, p);
+    [-1, 1].forEach(s => caja((r.w - 0.6) / 2, 0.03, 0.42, M.fundicion, s * (0.3 + (r.w - 0.6) / 4), h * 0.62 + 0.1, 0, p));
+    const vol = cil(0.09, 0.03, M.negro, 0, h * 0.62 + 0.56, 0, p);
+    cil(0.08, 0.16, std({ color: 0xa8a8a4, roughness: 0.7 }), 0.18, h * 0.62 + 0.62, -0.1, p);
+    tabla(p, -0.5, 0, 0.6, 0.16, 0.03, h * 0.62 + 0.115, M.paraiso, 0);
+    sombraContacto(r, 0.5, 0.6);
+    aserrin(3.0, 5.4, 1.2); aserrin(2.0, 4.6, 0.8);
+    return p;
+  }
+  function armario(r, h, frente, alto) {
+    // armario metálico de puertas (vestuario o herramientas)
+    const p = new THREE.Group(); p.position.set(r.cx, 0, r.cz); scene.add(p);
+    caja(r.w, h, r.d, M.locker, 0, h / 2, 0, p);
+    const largo = Math.max(r.w, r.d), enZ = r.d > r.w, cara = (enZ ? r.w : r.d) / 2 + 0.003;
+    const n = Math.max(2, Math.round(largo / 0.5));
+    for (let i = 1; i < n; i++) {
+      const u = -largo / 2 + i * largo / n;
+      enZ ? caja(0.004, h - 0.08, 0.008, M.negro, frente * cara, h / 2, u, p, false) : caja(0.008, h - 0.08, 0.004, M.negro, u, h / 2, frente * cara, p, false);
+    }
+    for (let i = 0; i < n; i++) {
+      const u = -largo / 2 + (i + 0.5) * largo / n;
+      enZ ? caja(0.02, 0.12, 0.02, M.acero, frente * (cara + 0.01), h * 0.5, u + 0.15, p, false) : caja(0.02, 0.12, 0.02, M.acero, u + 0.15, h * 0.5, frente * (cara + 0.01), p, false);
+      for (let k = 0; k < 3; k++) enZ ? caja(0.004, 0.012, 0.18, M.negro, frente * cara, h - 0.2 - k * 0.03, u, p, false) : caja(0.18, 0.012, 0.004, M.negro, u, h - 0.2 - k * 0.03, frente * cara, p, false);
+    }
+    if (alto) for (let i = 0; i < 3; i++) caja(entre(.2, .35), entre(.12, .25), entre(.2, .3), M.carton, entre(-.15, .15), h + 0.1 + i * 0.01, entre(-largo / 3, largo / 3), p);
+    sombraContacto(r, 0.4);
+    return p;
+  }
+  function estante(r, h, frente) {
+    // estantería metálica con tablas cortadas, cajas y latas
+    const p = new THREE.Group(); p.position.set(r.cx, 0, r.cz); scene.add(p);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => caja(0.035, h, 0.035, M.estante, sx * (r.w / 2 - 0.02), h / 2, sz * (r.d / 2 - 0.02), p));
+    const niveles = 5;
+    for (let i = 0; i < niveles; i++) {
+      const y = 0.12 + i * (h - 0.15) / (niveles - 1);
+      caja(r.w, 0.02, r.d, M.estante, 0, y, 0, p);
+      if (i === niveles - 1) continue;
+      let z = -r.d / 2 + 0.08;
+      while (z < r.d / 2 - 0.1) {
+        const k = rnd(), ancho = entre(.12, .3);
+        if (k < 0.4) for (let s = 0; s < 4; s++) tabla(p, 0, z + ancho / 2, r.w * .85, ancho, 0.025, y + 0.01 + s * 0.026, rnd() < .5 ? M.pino : M.paraiso, Math.PI / 2 * 0 + (Math.PI / 2));
+        else if (k < 0.7) caja(r.w * .7, entre(.12, .25), ancho, M.carton, 0, y + 0.13, z + ancho / 2, p);
+        else lata(p, 0, y + 0.01, z + 0.09, [0x2d6cb0, 0xc23a2a, 0xe0e0da, 0x3d8a4a][Math.floor(rnd() * 4)]);
+        z += ancho + 0.04;
+      }
+    }
+    sombraContacto(r, 0.35);
+    return p;
+  }
+  function cajonera(r, h) {
+    const p = new THREE.Group(); p.position.set(r.cx, 0, r.cz); scene.add(p);
+    caja(r.w, h, r.d, M.rojo, 0, h / 2, 0, p);
+    for (let i = 0; i < 6; i++) { const y = 0.12 + i * (h - 0.2) / 6; caja(0.006, 0.006, r.d - 0.06, M.negro, -r.w / 2 - 0.002, y + 0.07, 0, p, false); caja(0.02, 0.02, 0.18, M.acero, -r.w / 2 - 0.012, y + 0.03, 0, p, false); }
+    caja(r.w + 0.02, 0.02, r.d + 0.02, M.negro, 0, h + 0.01, 0, p);
+    sombraContacto(r, 0.3);
+  }
+  function mesaPlanos(r, h) {
+    const p = banco(r, h, undefined, 'mesa');
+    caja(0.6, 0.002, 0.42, M.papel, -0.4, h + 0.001, 0.05, p, false).rotation.y = 0.1;
+    caja(0.42, 0.002, 0.3, M.papel, 0.25, h + 0.003, -0.1, p, false).rotation.y = -0.2;
+    cil(0.045, 0.3, std({ color: 0x9aa3a6, roughness: 0.3, metalness: 0.8 }), 0.75, h + 0.15, 0.2, p);   // termo
+    cil(0.04, 0.09, std({ color: 0x5a3b22, roughness: 0.6 }), 0.86, h + 0.045, 0.28, p);                   // mate
+    cil(0.004, 0.12, M.acero, 0.87, h + 0.12, 0.28, p, false).rotation.z = 0.25;
+  }
+  function silla(x, z, rot) {
+    const p = new THREE.Group(); p.position.set(X(x), 0, Z(z)); p.rotation.y = rot; scene.add(p);
+    caja(0.42, 0.03, 0.42, M.pinoG, 0, 0.46, 0, p);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => caja(0.03, 0.46, 0.03, M.hierro, a * 0.19, 0.23, b * 0.19, p));
+    [-1, 1].forEach(a => caja(0.03, 0.42, 0.03, M.hierro, a * 0.19, 0.67, -0.19, p));
+    caja(0.42, 0.18, 0.02, M.pinoG, 0, 0.78, -0.2, p);
+  }
+
+  MUEBLES.forEach(([tipo, x0, x1, z0, z1, h, frente]) => {
+    const r = R(x0, x1, z0, z1);
+    if (tipo === 'banco' || tipo === 'mesa') banco(r, h, frente, tipo);
+    else if (tipo === 'sierra') sierraDeMesa(r, h);
+    else if (tipo === 'cepilladora') cepilladora(r, h);
+    else if (tipo === 'regruesadora') regruesadora(r, h);
+    else if (tipo === 'armario') armario(r, h, frente, true);
+    else if (tipo === 'armarioAlto') armario(r, h, frente, true);
+    else if (tipo === 'estante') estante(r, h, frente);
+    else if (tipo === 'cajonera') cajonera(r, h);
+    else if (tipo === 'mesaPlanos') mesaPlanos(r, h);
+  });
+  SILLAS.forEach(([x, z, rot]) => silla(x, z, rot));
+  tableroPared(0.95, 2.2); tableroPared(2.8, 4.8); tableroPared(6.7, 8.8); tableroPared(9.0, 11.0); tableroPared(1.0, 2.9, true);
+
+  // Tablas y placas apoyadas en las paredes libres (pared izquierda cerca de los portones y derecha al fondo)
+  for (let i = 0; i < 9; i++) {
+    const z = 9.7 + i * 0.26, alto = entre(2.2, 2.9), t = caja(entre(.12, .3), alto, 0.03, i % 3 ? M.pino : M.paraiso, X(0) + 0.14 + i * 0.012, alto / 2 * Math.cos(0.12), Z(z));
+    t.rotation.set(0, Math.PI / 2, -0.12); t.position.x = X(0) + Math.sin(0.12) * alto / 2 + 0.04;
+  }
+  for (let i = 0; i < 4; i++) { const p = caja(0.018, 2.44, 1.22, i % 2 ? M.mdf : M.fenolico, X(W) - 0.2 - i * 0.025, 1.21, Z(11.95)); p.rotation.z = 0.08; }
+  // Cartel de EPP, matafuego y tablero eléctrico junto a los portones
+  const cartel = new THREE.Mesh(gPlano, M.cartel); cartel.scale.set(0.8, 0.5, 1); cartel.position.set(X(6.8), 1.75, Z(D) - 0.01); cartel.rotation.y = Math.PI; scene.add(cartel);
+  cil(0.08, 0.45, M.rojo, X(6.2), 1.2, Z(D) - 0.1); caja(0.05, 0.08, 0.05, M.negro, X(6.2), 1.47, Z(D) - 0.1);
+  caja(0.5, 0.65, 0.14, M.locker, X(W) - 0.08, 1.6, Z(7.6)).rotation.y = Math.PI / 2;
+  caja(0.04, 2.0, 0.04, M.negro, X(W) - 0.05, 2.8, Z(7.6), null, false);
+  // Tacho y escoba al lado de la puerta
+  cil(0.24, 0.7, std({ color: 0x2f5a3a, roughness: 0.6 }), X(0.45), 0.35, Z(11.9)); calco(M.aserrin, 0.4, 0.4, X(0.45), Z(11.9), 0.705);
+  const escoba = cil(0.012, 1.3, M.pino, X(0.9), 0.65, Z(12.3)); escoba.rotation.x = 0.15;
+  // Aserrín repartido cerca de bancos
+  [[2.9, 3.9, 1.1], [8.2, 4.4, 0.9], [10.5, 4.6, 0.8], [3.8, 1.2, 1.0], [12.3, 5.6, 0.8], [9.2, 9.3, 0.9], [1.0, 2.0, .8]].forEach(([x, z, s]) => aserrin(x, z, s));
+
+  // ---------- Recorrido del robot, pintado en el piso ----------
+  const RUTA = [[2.5, 9.7], [2.5, 6.35], [7.15, 6.35], [7.15, 1.6], [11.25, 1.6], [11.25, 9.7]];
+  const puntos = [];
+  RUTA.forEach((p, i) => {
+    const a = RUTA[(i + RUTA.length - 1) % RUTA.length], b = RUTA[(i + 1) % RUTA.length];
+    const da = Math.hypot(p[0] - a[0], p[1] - a[1]), db = Math.hypot(b[0] - p[0], b[1] - p[1]), k = 0.55;
+    puntos.push(new THREE.Vector3(X(p[0] + (a[0] - p[0]) * k / da), 0, Z(p[1] + (a[1] - p[1]) * k / da)));
+    puntos.push(new THREE.Vector3(X(p[0]), 0, Z(p[1])));
+    puntos.push(new THREE.Vector3(X(p[0] + (b[0] - p[0]) * k / db), 0, Z(p[1] + (b[1] - p[1]) * k / db)));
+  });
+  const ruta = new THREE.CatmullRomCurve3(puntos, true, 'centripetal');
+  const largoRuta = ruta.getLength();
+  // dos líneas amarillas gastadas a cada lado del carril
+  const nTramos = Math.floor(largoRuta / 0.5);
+  for (let i = 0; i < nTramos; i++) {
+    const u = (i + 0.5) / nTramos, p = ruta.getPointAt(u), t = ruta.getTangentAt(u);
+    const ang = Math.atan2(t.x, t.z);
+    [-0.42, 0.42].forEach(s => calco(M.pintura, 0.06, 0.52, p.x + Math.cos(ang) * s, p.z - Math.sin(ang) * s, 0.006, ang));
+  }
+  // Marco amarillo alrededor de las máquinas (zona de seguridad)
+  [[5.001, 6.662, 2.621, 3.459], [4.746, 6.219, 4.275, 5.199], [2.253, 3.702, 4.28, 5.08]].forEach(([x0, x1, z0, z1]) => {
+    const m = 0.35, r = R(x0 - m, x1 + m, z0 - m, z1 + m);
+    calco(M.pintura, r.w, 0.06, r.cx, r.cz - r.d / 2, 0.006); calco(M.pintura, r.w, 0.06, r.cx, r.cz + r.d / 2, 0.006);
+    calco(M.pintura, 0.06, r.d, r.cx - r.w / 2, r.cz, 0.006); calco(M.pintura, 0.06, r.d, r.cx + r.w / 2, r.cz, 0.006);
+  });
+
+  // ---------- Operarios ----------
+  function operario({ x, z, rot, epp, piel, nombre, puesto }) {
+    const p = new THREE.Group(); p.position.set(X(x), 0, Z(z)); p.rotation.y = rot; scene.add(p);
+    const cuerpo = new THREE.Group(); p.add(cuerpo);
+    const piernas = [];
+    [-0.1, 0.1].forEach(s => { const pi = cil(0.075, 0.82, M.jean, s, 0.47, 0, cuerpo); piernas.push(pi); caja(0.12, 0.08, 0.26, M.botin, s, 0.04, 0.04, cuerpo); });
+    caja(0.3, 0.14, 0.2, M.jean, 0, 0.9, 0, cuerpo);
+    const torso = cil(0.18, 0.58, M.trabajo, 0, 1.25, 0, cuerpo); torso.scale.z = 0.12;
+    if (epp.chaleco) {
+      const v = cil(0.188, 0.44, M.chaleco, 0, 1.28, 0, cuerpo); v.scale.z = 0.13;
+      [1.17, 1.3].forEach(y => { const b = cil(0.19, 0.035, M.reflectivo, 0, y, 0, cuerpo, false); b.scale.z = 0.132; });
+    }
+    const brazos = [];
+    [-1, 1].forEach(s => {
+      const hombro = new THREE.Group(); hombro.position.set(s * 0.22, 1.5, 0); cuerpo.add(hombro);
+      cil(0.055, 0.32, M.trabajo, 0, -0.16, 0, hombro);
+      const codo = new THREE.Group(); codo.position.set(0, -0.32, 0); hombro.add(codo);
+      cil(0.048, 0.28, M.trabajo, 0, -0.14, 0, codo);
+      const mano = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), piel); mano.position.y = -0.3; codo.add(mano);
+      hombro.rotation.x = -0.45; codo.rotation.x = -0.75; hombro.rotation.z = s * 0.08;
+      brazos.push({ hombro, codo, s });
+    });
+    cil(0.05, 0.08, piel, 0, 1.58, 0, cuerpo);
+    const cabeza = new THREE.Group(); cabeza.position.y = 1.72; cuerpo.add(cabeza);
+    const cara = new THREE.Mesh(new THREE.SphereGeometry(0.115, 20, 16), piel); cara.scale.set(0.92, 1.08, 1); cara.castShadow = true; cabeza.add(cara);
+    const pelo = new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), M.pelo); pelo.position.set(0, 0.01, -0.012); cabeza.add(pelo);
+    if (epp.casco) {
+      const c = new THREE.Mesh(new THREE.SphereGeometry(0.14, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), epp.cascoColor === 'a' ? M.cascoA : M.casco);
+      c.position.y = 0.035; c.castShadow = true; cabeza.add(c);
+      const ala = cil(0.155, 0.012, epp.cascoColor === 'a' ? M.cascoA : M.casco, 0, 0.035, 0.02, cabeza); ala.scale.z = 0.17;
+    }
+    if (epp.lentes) { const l = caja(0.2, 0.05, 0.03, M.lentes, 0, 0.015, 0.1, cabeza, false); l.rotation.x = 0.05; }
+    p.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    const anillo = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 40), new THREE.MeshBasicMaterial({ color: 0xd7262b, transparent: true, opacity: 0, depthWrite: false }));
+    anillo.rotation.x = -Math.PI / 2; anillo.position.set(X(x), 0.012, Z(z)); scene.add(anillo);
+    calco(M.contacto, 0.7, 0.6, X(x), Z(z), 0.003);
+    const falta = !epp.casco ? 'Sin casco' : !epp.chaleco ? 'Sin chaleco' : !epp.lentes ? 'Sin lentes' : null;
+    return { g: p, cuerpo, brazos, cabeza, anillo, falta, nombre, puesto, revisado: false, fase: rnd() * 6, pos: new THREE.Vector3(X(x), 1.7, Z(z)) };
+  }
+  const OPERARIOS = [
+    operario({ x: 5.85, z: 3.97, rot: Math.PI, epp: { casco: true, chaleco: true, lentes: false }, piel: M.piel[0], nombre: 'Operario A', puesto: 'Sierra de mesa' }),
+    operario({ x: 9.72, z: 3.1, rot: Math.PI / 2, epp: { casco: true, chaleco: true, lentes: true, cascoColor: 'a' }, piel: M.piel[1], nombre: 'Operario B', puesto: 'Mesa de armado' }),
+    operario({ x: 5.5, z: 5.65, rot: Math.PI, epp: { casco: true, chaleco: true, lentes: true }, piel: M.piel[3], nombre: 'Operario C', puesto: 'Cepilladora' }),
+    operario({ x: 9.0, z: 8.15, rot: -Math.PI / 2, epp: { casco: false, chaleco: true, lentes: true }, piel: M.piel[2], nombre: 'Operario D', puesto: 'Banco de terminación' })
+  ];
+
+  // ---------- Robot DROID-E3D (a escala: 0,62 × 0,5 m, 0,8 m de alto) ----------
+  const robot = new THREE.Group(); scene.add(robot);
+  const orugas = [];
+  [-1, 1].forEach(s => {
+    const t = texOruga.clone(); t.needsUpdate = true; t.repeat.set(1, 5);
+    const m = std({ map: t, roughness: 0.9 });
+    const o = caja(0.11, 0.15, 0.62, m, s * 0.2, 0.085, 0, robot); orugas.push(t);
+    [-0.22, 0, 0.22].forEach(z => { const r = cil(0.055, 0.02, M.roboGris, s * 0.262, 0.085, z, robot, false); r.rotation.z = Math.PI / 2; });
+  });
+  caja(0.3, 0.08, 0.52, M.roboGris, 0, 0.17, 0, robot);
+  caja(0.44, 0.3, 0.5, M.roboAmarillo, 0, 0.36, 0, robot);
+  caja(0.46, 0.025, 0.52, M.negro, 0, 0.52, 0, robot);
+  [-1, 1].forEach(s => { const r = new THREE.Mesh(gPlano, M.rotulo); r.scale.set(0.3, 0.075, 1); r.position.set(s * 0.222, 0.38, 0); r.rotation.y = s * Math.PI / 2; robot.add(r); });
+  const cuello = cil(0.03, 0.12, M.roboGris, 0, 0.59, 0, robot);
+  const cabezaR = new THREE.Group(); cabezaR.position.y = 0.7; robot.add(cabezaR);
+  caja(0.3, 0.17, 0.2, M.roboAmarillo, 0, 0, 0, cabezaR);
+  caja(0.26, 0.11, 0.01, M.negro, 0, 0.005, 0.1, cabezaR);
+  [-0.065, 0.065].forEach(x => { const l = cil(0.03, 0.03, M.lente, x, 0.02, 0.112, cabezaR, false); l.rotation.x = Math.PI / 2; });
+  const lcd = document.createElement('canvas'); lcd.width = 128; lcd.height = 64;
+  const lcdG = lcd.getContext('2d'); const lcdTex = new THREE.CanvasTexture(lcd); lcdTex.encoding = THREE.sRGBEncoding;
+  const pantalla = new THREE.Mesh(gPlano, new THREE.MeshBasicMaterial({ map: lcdTex })); pantalla.scale.set(0.2, 0.1, 1); pantalla.position.set(0, 0.4, 0.252); robot.add(pantalla);
+  caja(0.22, 0.12, 0.01, M.negro, 0, 0.4, 0.249, robot, false);
+  const baliza = cil(0.03, 0.05, M.baliza, 0, 0.11, 0, cabezaR);
+  const luzBaliza = new THREE.PointLight(0xff2a1a, 0, 4, 2); luzBaliza.position.set(0, 0.2, 0.1); cabezaR.add(luzBaliza);
+  cil(0.004, 0.18, M.negro, 0.11, 0.17, -0.06, cabezaR, false);
+  robot.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  calco(M.contacto, 0.8, 0.9, 0, 0, 0.003, 0, robot);
+  // Cono de visión de la cámara al escanear
+  const cono = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1, 28, 1, true), new THREE.MeshBasicMaterial({ color: 0x5b8cff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+  scene.add(cono);
+
+  function dibujarLcd(modo, texto) {
+    const g = lcdG; g.fillStyle = '#05080a'; g.fillRect(0, 0, 128, 64);
+    if (modo === 'ojos') { g.fillStyle = '#39d0ff'; [40, 88].forEach(x => { g.beginPath(); g.ellipse(x, 30, 12, parpadeo ? 2 : 13, 0, 0, Math.PI * 2); g.fill(); }); }
+    else {
+      const c = modo === 'alerta' ? '#ff3b30' : modo === 'ok' ? '#3ddc84' : '#5b8cff';
+      g.fillStyle = c; g.font = 'bold 15px monospace'; g.textAlign = 'center'; g.fillText(texto, 64, 26);
+      if (modo === 'escaneo') { g.fillRect(14, 40, 100 * progresoScan, 8); g.strokeStyle = c; g.strokeRect(14, 40, 100, 8); }
+      if (modo === 'ok') { g.lineWidth = 5; g.strokeStyle = c; g.beginPath(); g.moveTo(52, 44); g.lineTo(60, 52); g.lineTo(78, 36); g.stroke(); }
+      if (modo === 'alerta') { g.font = 'bold 13px monospace'; g.fillText('MÁQUINA DETENIDA', 64, 50); }
+    }
+    lcdTex.needsUpdate = true;
+  }
+
+  // ---------- Simulación ----------
+  let s = 0.02, velocidad = 1, pausado = reduceMotion, estado = 'patrulla', tEstado = 0, objetivo = null, progresoScan = 0, parpadeo = false;
+  const cuentas = { rev: 0, ok: 0, fal: 0 };
+  const btnPausa = document.getElementById('btnPausa'), btnVel = document.getElementById('btnVel');
+  if (pausado) btnPausa.textContent = 'Reanudar';
+  const logEl = document.getElementById('log');
+  function hora() { return new Date().toLocaleTimeString('es-AR', { hour12: false }); }
+  function registrar(op) {
+    if (logEl.querySelector('.empty')) logEl.innerHTML = '';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="mono">${hora()}</td><td>${op.nombre}</td><td><span class="pill">${op.falta}</span></td><td>${op.puesto}</td>`;
+    logEl.prepend(tr);
+    while (logEl.children.length > 8) logEl.lastChild.remove();
+  }
+  function ponerEstado(t, c) { stateEl.textContent = t; stateEl.className = 'state' + (c ? ' ' + c : ''); }
+  function contar() { ['rev', 'ok', 'fal'].forEach(k => document.getElementById('c' + k[0].toUpperCase() + k.slice(1)).textContent = cuentas[k]); }
+
+  const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
+  let rumbo = 0;
+  function angulo(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * Math.min(1, t); }
+
+  function paso(dt, ahora) {
+    tEstado += dt;
+    const p = ruta.getPointAt(s), t = ruta.getTangentAt(s);
+    if (estado === 'patrulla') {
+      const antes = s;
+      s = (s + dt * 0.6 / largoRuta) % 1;
+      if (s < antes) OPERARIOS.forEach(o => o.revisado = false);       // vuelta nueva
+      orugas.forEach(tx => tx.offset.y -= dt * 0.6 * 1.6);
+      for (const o of OPERARIOS) {
+        if (o.revisado) continue;
+        if (Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 2.6) { objetivo = o; estado = 'giro'; tEstado = 0; break; }
+      }
+      cabezaR.rotation.y = angulo(cabezaR.rotation.y, 0, dt * 3);
+      if (!objetivo) ponerEstado('Patrullando');
+    } else if (estado === 'giro') {
+      const a = Math.atan2(objetivo.pos.x - robot.position.x, objetivo.pos.z - robot.position.z) - robot.rotation.y;
+      cabezaR.rotation.y = angulo(cabezaR.rotation.y, a, dt * 4);
+      ponerEstado('Escaneando a ' + objetivo.nombre, 'scan');
+      if (tEstado > 0.6) { estado = 'escaneo'; tEstado = 0; }
+    } else if (estado === 'escaneo') {
+      progresoScan = Math.min(1, tEstado / 1.8);
+      if (tEstado > 1.8) {
+        objetivo.revisado = true; cuentas.rev++;
+        if (objetivo.falta) { estado = 'alerta'; cuentas.fal++; registrar(objetivo); ponerEstado('Alerta: ' + objetivo.falta.toLowerCase() + ' · ' + objetivo.nombre, 'alert'); }
+        else { estado = 'ok'; cuentas.ok++; ponerEstado(objetivo.nombre + ': EPP completo'); }
+        contar(); tEstado = 0;
+      }
+    } else if (estado === 'ok' && tEstado > 0.9) { estado = 'patrulla'; objetivo = null; tEstado = 0; }
+    else if (estado === 'alerta' && tEstado > 3.2) { objetivo.anillo.material.opacity = 0; estado = 'patrulla'; objetivo = null; tEstado = 0; }
+
+    // pose del robot sobre la ruta
+    const q = ruta.getPointAt(s), tg = ruta.getTangentAt(s);
+    robot.position.set(q.x, 0, q.z);
+    rumbo = angulo(rumbo, Math.atan2(tg.x, tg.z), dt * 6);
+    robot.rotation.y = rumbo;
+
+    // baliza, cono y pantalla
+    const alerta = estado === 'alerta', destello = alerta && Math.sin(ahora * 0.018) > 0;
+    M.baliza.emissive.setHex(destello ? 0xff2a1a : 0x000000); luzBaliza.intensity = destello ? 2.2 : 0;
+    if (objetivo && (estado === 'giro' || estado === 'escaneo' || alerta)) {
+      cabezaR.getWorldPosition(v1); v1.y += 0.02; v2.copy(objetivo.pos).setY(1.55);
+      const dist = v1.distanceTo(v2);
+      cono.position.copy(v1).lerp(v2, 0.5); cono.scale.set(0.55, dist, 0.55);
+      cono.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), v2.clone().sub(v1).normalize());
+      cono.material.color.setHex(alerta ? 0xff3b30 : 0x5b8cff);
+      cono.material.opacity = estado === 'giro' ? 0.06 : 0.14 + 0.06 * Math.sin(ahora * 0.01);
+      if (alerta) objetivo.anillo.material.opacity = destello ? 0.9 : 0.35;
+    } else cono.material.opacity = 0;
+    parpadeo = (ahora % 4000) < 140;
+    if (estado === 'escaneo') dibujarLcd('escaneo', 'ESCANEANDO');
+    else if (alerta) dibujarLcd('alerta', objetivo.falta.toUpperCase());
+    else if (estado === 'ok') dibujarLcd('ok', 'EPP OK');
+    else dibujarLcd('ojos');
+
+    // operarios trabajando: brazos que van y vienen; el que tiene falta se queda quieto mientras suena la alerta
+    OPERARIOS.forEach(o => {
+      const quieto = alerta && o === objetivo, f = ahora * 0.003 + o.fase;
+      o.brazos.forEach(b => { b.hombro.rotation.x = quieto ? -0.15 : -0.5 + Math.sin(f * (b.s > 0 ? 1 : 1.3)) * 0.18; b.codo.rotation.x = quieto ? -0.2 : -0.8 + Math.sin(f + 1) * 0.15; });
+      o.cuerpo.rotation.x = quieto ? 0 : 0.06 + Math.sin(f * 0.5) * 0.02;
+      o.cabeza.rotation.y = quieto ? angulo(o.cabeza.rotation.y, Math.atan2(robot.position.x - o.g.position.x, robot.position.z - o.g.position.z) - o.g.rotation.y, 0.1) : Math.sin(f * 0.3) * 0.15;
+    });
+  }
+
+  // ---------- Cámara: vistas y cortes ----------
+  const VISTAS = {
+    aerea: { pos: [-9.5, 11.5, 15.5], mira: [0, 0.4, 0.3] },
+    porton: { pos: [X(1.45), 1.7, Z(D) + 1.3], mira: [X(7.5), 1.1, Z(3.0)] }
+  };
+  let modo = 'aerea', transicion = null;
+  function irA(nombre) {
+    modo = nombre;
+    ['btnAerea', 'btnPorton', 'btnSeguir'].forEach(id => document.getElementById(id).setAttribute('aria-pressed', String(id === { aerea: 'btnAerea', porton: 'btnPorton', seguir: 'btnSeguir' }[nombre])));
+    controls.enabled = nombre !== 'seguir';
+    if (VISTAS[nombre]) transicion = { pos: new THREE.Vector3(...VISTAS[nombre].pos), mira: new THREE.Vector3(...VISTAS[nombre].mira), t: 0 };
+  }
+  camera.position.set(...VISTAS.aerea.pos); controls.target.set(...VISTAS.aerea.mira);
+  document.getElementById('btnAerea').onclick = () => irA('aerea');
+  document.getElementById('btnPorton').onclick = () => irA('porton');
+  document.getElementById('btnSeguir').onclick = () => irA(modo === 'seguir' ? 'aerea' : 'seguir');
+  btnPausa.onclick = () => { pausado = !pausado; btnPausa.textContent = pausado ? 'Reanudar' : 'Pausar'; };
+  btnVel.onclick = () => { velocidad = velocidad === 1 ? 2 : 1; btnVel.textContent = velocidad === 1 ? 'Velocidad x2' : 'Velocidad x1'; };
+  controls.addEventListener('start', () => { transicion = null; if (modo !== 'seguir') { modo = 'libre'; ['btnAerea', 'btnPorton'].forEach(id => document.getElementById(id).setAttribute('aria-pressed', 'false')); } });
+
+  const atrasRobot = new THREE.Vector3(), miraRobot = new THREE.Vector3();
+  function moverCamara(dt) {
+    if (modo === 'seguir') {
+      const dir = new THREE.Vector3(Math.sin(rumbo), 0, Math.cos(rumbo));
+      atrasRobot.copy(robot.position).addScaledVector(dir, -1.9).setY(1.95);
+      miraRobot.copy(robot.position).addScaledVector(dir, 1.8).setY(0.7);
+      camera.position.lerp(atrasRobot, Math.min(1, dt * 2.5));
+      controls.target.lerp(miraRobot, Math.min(1, dt * 3));
+    } else if (transicion) {
+      transicion.t = Math.min(1, transicion.t + dt * 0.9);
+      const k = Math.min(1, dt * 3.2);
+      camera.position.lerp(transicion.pos, k); controls.target.lerp(transicion.mira, k);
+      if (transicion.t >= 1) transicion = null;
+    }
+  }
+  // Paredes que tapan: se bajan a 0,9 m si la cámara está del otro lado. El techo se oculta si la cámara está arriba.
+  function cortes() {
+    const c = camera.position, m = 0.05;
+    const fuera = { fondo: c.z < Z(0) - m, frente: c.z > Z(D) + m, izq: c.x < X(0) - m, der: c.x > X(W) + m };
+    Object.keys(paredes).forEach(lado => paredes[lado].forEach(({ completa, baja }) => {
+      const cortar = fuera[lado] && c.y > 2.4;
+      completa.layers.set(1); if (!cortar || !baja) completa.layers.enable(2);
+      if (baja) { baja.visible = cortar; baja.userData.remate.visible = cortar; }
+    }));
+    verEnCamara(techo, c.y < H - 0.15);
+  }
+
+  // ---------- Bucle ----------
+  function ajustar() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(ajustar).observe(stage); ajustar();
+  const reloj = document.getElementById('clock');
+  let ultimo = performance.now(), ultimoReloj = 0;
+  function cuadro(ahora) {
+    const dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora;
+    if (!pausado) paso(dt * velocidad, ahora);
+    moverCamara(dt);
+    controls.update();
+    cortes();
+    if (ahora - ultimoReloj > 500) { reloj.textContent = hora(); ultimoReloj = ahora; }
+    renderer.render(scene, camera);
+    requestAnimationFrame(cuadro);
+  }
+  dibujarLcd('ojos');
+  paso(0, 0);
+  document.getElementById('loading').remove();
+  requestAnimationFrame(cuadro);
+})();
+</script>
+</body>
+</html>
