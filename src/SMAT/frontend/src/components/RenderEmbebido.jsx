@@ -1,7 +1,7 @@
 // Muestra uno de los renders o el juego de DROID-E3D dentro de la página, en un iframe. Son los archivos hechos en
 // Claude (public/robot3d): los renders se copian con backend/tools/copiar_renders.py; el juego se edita ahí mismo.
 // Props:
-//   archivo      'robot' | 'fabrica' | 'patrulla'
+//   archivo      'robot' | 'fabrica' | 'patrulla' | uno de los renders de zona (utils/renders.js)
 //   titulo       para los lectores de pantalla
 //   soloEscena   sin el título ni los paneles de abajo del archivo (opcional)
 //   aPedido      se carga recién al tocar un botón (opcional). El 3D comparte el hilo con la página: donde hay

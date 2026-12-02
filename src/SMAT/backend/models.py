@@ -15,6 +15,8 @@ db = SQLAlchemy()
 # pero ya no se aceptan nuevas, y si una zona vieja los pedía, deja de pedirlos.
 EPP_VALIDOS = ("casco", "chaleco", "lentes")
 TIPOS_ALERTA = tuple(f"sin_{e}" for e in EPP_VALIDOS)
+# Renders 3D que se le pueden asignar a una zona (archivos de frontend/public/robot3d, sin el .html)
+RENDERS_ZONA = ("taller-carpinteria",)
 NOMBRES_TIPO = {"sin_casco": "Sin casco", "sin_chaleco": "Sin chaleco", "sin_lentes": "Sin lentes",
                 "sin_guantes": "Sin guantes"}   # este último, solo para alertas de antes del 17/11
 
@@ -32,6 +34,7 @@ class Zona(db.Model):
     grilla_y = db.Column(db.Integer, default=0, server_default="0")
     ancho = db.Column(db.Integer, default=2, server_default="2")
     alto = db.Column(db.Integer, default=2, server_default="2")
+    render = db.Column(db.String(50))     # render 3D de la zona, uno de RENDERS_ZONA, o NULL si no tiene
 
     def to_dict(self):
         epp = [e for e in (self.epp_requerido or "").split(",") if e in EPP_VALIDOS]   # sin lo que ya no se controla
@@ -40,6 +43,7 @@ class Zona(db.Model):
             "epp_requerido": epp,
             "grilla_x": self.grilla_x, "grilla_y": self.grilla_y,
             "ancho": self.ancho, "alto": self.alto,
+            "render": self.render if self.render in RENDERS_ZONA else None,
         }
 
 

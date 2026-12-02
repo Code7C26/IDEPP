@@ -7,7 +7,7 @@ import pytest
 CARPETA = os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "public", "robot3d")
 
 
-@pytest.mark.parametrize("archivo", ["robot.html", "fabrica.html", "patrulla.html"])
+@pytest.mark.parametrize("archivo", ["robot.html", "fabrica.html", "patrulla.html", "taller-carpinteria.html"])
 def test_usan_solo_archivos_locales(archivo):
     texto = open(os.path.join(CARPETA, archivo), encoding="utf-8").read()
     # Ningún enlace a internet, ni pedidos desde el código. Los juegos y renders no tienen por qué salir de la web
@@ -23,7 +23,7 @@ def test_usan_solo_archivos_locales(archivo):
 
 
 
-@pytest.mark.parametrize("archivo", ["robot.html", "fabrica.html", "patrulla.html"])
+@pytest.mark.parametrize("archivo", ["robot.html", "fabrica.html", "patrulla.html", "taller-carpinteria.html"])
 def test_el_robot_no_para_las_maquinas(archivo):
     """Decisión 010: el robot se detiene y da la alarma; las máquinas siguen andando."""
     texto = open(os.path.join(CARPETA, archivo), encoding="utf-8").read()

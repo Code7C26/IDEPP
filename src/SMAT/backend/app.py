@@ -82,9 +82,23 @@ def web(ruta):
     return send_from_directory(carpeta, "index.html")        # páginas (/app/panel...): las arma React
 
 
+def agregar_columnas_nuevas():
+    """create_all() no agrega columnas a una tabla que ya existe: las que se sumaron después se agregan acá.
+    Solo agrega (nunca borra ni cambia), así que se puede correr en cada arranque."""
+    nuevas = {"zonas": {"render": "VARCHAR(50)"}}   # 02/12/2026: render 3D de cada zona
+    inspector = db.inspect(db.engine)
+    for tabla, columnas in nuevas.items():
+        existentes = {c["name"] for c in inspector.get_columns(tabla)}
+        for columna, tipo in columnas.items():
+            if columna not in existentes:
+                db.session.execute(db.text(f"ALTER TABLE {tabla} ADD COLUMN {columna} {tipo}"))
+    db.session.commit()
+
+
 def crear_datos_iniciales():
-    """Crea las tablas que falten. Los datos de ejemplo vienen de database/schema.sql."""
+    """Crea las tablas y columnas que falten. Los datos de ejemplo vienen de database/schema.sql."""
     db.create_all()
+    agregar_columnas_nuevas()
     obtener_robot()  # asegura que exista la fila del robot
     if db.engine.dialect.name == "postgresql":
         # Supabase publica las tablas por su propia API web. Con RLS (seguridad por fila) activado y sin

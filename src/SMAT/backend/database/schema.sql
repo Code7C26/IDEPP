@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS zonas (
     grilla_x INT DEFAULT 0,                         -- posición en el mapa de la fábrica
     grilla_y INT DEFAULT 0,
     ancho INT DEFAULT 2,
-    alto INT DEFAULT 2
+    alto INT DEFAULT 2,
+    render VARCHAR(50) NULL                         -- render 3D de la zona (ej. taller-carpinteria)
 );
 
 CREATE TABLE IF NOT EXISTS usuarios (
