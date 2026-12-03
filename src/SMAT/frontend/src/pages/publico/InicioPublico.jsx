@@ -5,7 +5,7 @@ import Icono from '../../components/Icono.jsx'
 import { Antetitulo, botonClaro, botonOscuro, Caracteristica, LlamadoDemo, Seccion } from '../../components/publico/Bloques.jsx'
 import Captura from '../../components/publico/Captura.jsx'
 import Pasos from '../../components/publico/Pasos.jsx'
-import RenderEmbebido from '../../components/RenderEmbebido.jsx'
+import RendersConOpciones from '../../components/RendersConOpciones.jsx'
 import { useIdioma } from '../../context/IdiomaContext.jsx'
 import useTituloPagina from '../../hooks/useTituloPagina.js'
 
@@ -88,15 +88,17 @@ export default function InicioPublico() {
       </section>
 
       <Seccion antetitulo={t('El robot en acción')}>
-        <div className="mt-6"><RenderEmbebido archivo="fabrica" titulo="DROID-E3D en la fábrica: simulación del recorrido del robot" /></div>
+        <div className="mt-6">
+          <RendersConOpciones etiqueta={t('Elegí qué ver')} opciones={[
+            { clave: 'fabrica', archivo: 'fabrica', nombre: t('La fábrica'), titulo: 'DROID-E3D en la fábrica: simulación del recorrido del robot' },
+            { clave: 'taller', archivo: 'taller-carpinteria', nombre: t('Taller de carpintería'),
+              titulo: 'DROID-E3D en el taller de carpintería: render con las medidas reales',
+              nota: t('El taller de carpintería del obraje, con las medidas que tomamos con un escaneo 3D.') },
+          ]} />
+        </div>
         <Link to="/juego" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-marca-oscuro hover:underline dark:text-marca">
           {t('Manejalo vos en el juego')} <Icono nombre="flecha" className="size-4" />
         </Link>
-      </Seccion>
-
-      <Seccion gris antetitulo={t('Un taller de verdad')}
-               descripcion={t('El taller de carpintería del obraje, con las medidas que tomamos con un escaneo 3D. Así recorre el robot los pasillos entre bancos y máquinas.')}>
-        <RenderEmbebido archivo="taller-carpinteria" titulo="DROID-E3D en el taller de carpintería: render con las medidas reales" />
       </Seccion>
 
       <Seccion gris antetitulo={t('Por qué DROID-E3D')} titulo={t('Control continuo del equipo de protección, sin perseguir a nadie')}
