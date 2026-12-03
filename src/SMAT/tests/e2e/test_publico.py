@@ -72,7 +72,7 @@ def test_ingresar_lleva_al_login_o_a_la_app(base_limpia, abrir):
 
 
 def test_las_paginas_publicas_llevan_cada_render_en_su_lugar(base_limpia, abrir):
-    for ruta, archivos in (("/", ["fabrica", "taller-carpinteria"]), ("/como-funciona", ["robot"]), ("/juego", ["patrulla"])):
+    for ruta, archivos in (("/", ["fabrica"]), ("/como-funciona", ["robot"]), ("/juego", ["patrulla"])):
         pag = abrir(None, ruta)
         # Sin WebGL (GitHub Actions) la página avisa en vez de cargar el archivo
         marcos = pag.locator("iframe")
@@ -107,10 +107,14 @@ def test_los_renders_se_ven_dentro_de_las_paginas(base_limpia, abrir_3d):
 
 @solo_con_video
 def test_el_taller_de_carpinteria_se_ve_en_la_portada(base_limpia, abrir_3d):
-    """El render con las medidas del escaneo (02/12/2026) va abajo de la simulación de la fábrica."""
+    """La portada muestra un render por vez: la fábrica y, con su botón, el taller medido con el escaneo (02/12/2026)."""
     pag = abrir_3d(None, "/", ancho=640, alto=700)
-    pag.evaluate("document.querySelectorAll('iframe')[1].scrollIntoView({ block: 'center' })")
-    marco = pag.frame_locator("iframe").nth(1)
+    opciones = pag.get_by_role("group", name="Elegí qué ver")
+    assert opciones.get_by_role("button", name="La fábrica").get_attribute("aria-pressed") == "true"
+    opciones.get_by_role("button", name="Taller de carpintería").click()
+    assert pag.locator("iframe").count() == 1 and "taller-carpinteria" in pag.locator("iframe").get_attribute("src")
+    centrar_render(pag)
+    marco = pag.frame_locator("iframe").first
     marco.locator("canvas").wait_for(timeout=10000)
     marco.get_by_text("El taller, medido").wait_for(timeout=5000)
     marco.get_by_role("button", name="Desde el portón").click()
